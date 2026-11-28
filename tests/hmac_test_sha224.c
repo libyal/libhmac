@@ -19,6 +19,10 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#if !defined( LIBHMAC_DEPRECATED )
+#define LIBHMAC_DEPRECATED
+#endif
+
 #include <common.h>
 #include <memory.h>
 #include <types.h>
@@ -32,6 +36,8 @@
 #include "hmac_test_macros.h"
 #include "hmac_test_memory.h"
 #include "hmac_test_unused.h"
+
+#include "../libhmac/libhmac_definitions.h"
 
 typedef struct hmac_test_sha224_test_vector hmac_test_sha224_test_vector_t;
 
@@ -107,7 +113,7 @@ int hmac_test_sha224_calculate(
 	 */
 #if defined( HAVE_HMAC_TEST_MEMORY )
 
-	/* Test libhmac_sha224_calculate with malloc failing in libhmac_sha224_initialize
+	/* Test libhmac_sha224_calculate with malloc failing in libhmac_sha224_context_initialize
 	 */
 	hmac_test_malloc_attempts_before_fail = 0;
 
@@ -138,7 +144,7 @@ int hmac_test_sha224_calculate(
 	}
 #endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
 
-	/* Test libhmac_sha224_calculate with libhmac_sha224_update failing
+	/* Test libhmac_sha224_calculate with libhmac_sha224_context_update failing
 	 */
 	result = libhmac_sha224_calculate(
 	          NULL,
@@ -159,7 +165,7 @@ int hmac_test_sha224_calculate(
 	libcerror_error_free(
 	 &error );
 
-	/* Test libhmac_sha224_calculate with libhmac_sha224_finalize failing
+	/* Test libhmac_sha224_calculate with libhmac_sha224_context_finalize failing
 	 */
 	result = libhmac_sha224_calculate(
 	          data,
@@ -198,6 +204,7 @@ int hmac_test_sha224_calculate_hmac(
      void )
 {
 	uint8_t hmac[ LIBHMAC_SHA224_HASH_SIZE ];
+	uint8_t long_key[ 131 ];
 
 	hmac_test_sha224_test_vector_t test_vectors[ 7 ] = {
 		/* RFC 4231 test vectors
@@ -281,6 +288,13 @@ int hmac_test_sha224_calculate_hmac(
 	libcerror_error_t *error = NULL;
 	int result               = 0;
 	int test_number          = 0;
+
+	/* Initialize test
+	 */
+	memory_set(
+	 long_key,
+	 0xaa,
+	 131 );
 
 	/* Test regular cases
 	 */
@@ -414,29 +428,487 @@ int hmac_test_sha224_calculate_hmac(
 		libcerror_error_free(
 		 &error );
 	}
+
+	/* Test libhmac_sha224_calculate_hmac with keySize <= blockSize and memcpy failing
+	 */
+	hmac_test_memcpy_attempts_before_fail = 0;
+
+	result = libhmac_sha224_calculate_hmac(
+	          test_vectors[ 0 ].key,
+	          test_vectors[ 0 ].key_size,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	if( hmac_test_memcpy_attempts_before_fail != -1 )
+	{
+		hmac_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	/* Test libhmac_sha224_calculate_hmac with keySize <= blockSize and memset failing
+	 */
+	hmac_test_memset_attempts_before_fail = 0;
+
+	result = libhmac_sha224_calculate_hmac(
+	          test_vectors[ 0 ].key,
+	          test_vectors[ 0 ].key_size,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	if( hmac_test_memset_attempts_before_fail != -1 )
+	{
+		hmac_test_memset_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	/* Test libhmac_sha224_calculate_hmac with keySize <= blockSize and malloc of inner padding failing
+	 */
+	hmac_test_malloc_attempts_before_fail = 1;
+
+	result = libhmac_sha224_calculate_hmac(
+	          test_vectors[ 0 ].key,
+	          test_vectors[ 0 ].key_size,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	if( hmac_test_malloc_attempts_before_fail != -1 )
+	{
+		hmac_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	/* Test libhmac_sha224_calculate_hmac with keySize <= blockSize and memset of inner padding failing
+	 */
+	hmac_test_memset_attempts_before_fail = 1;
+
+	result = libhmac_sha224_calculate_hmac(
+	          test_vectors[ 0 ].key,
+	          test_vectors[ 0 ].key_size,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	if( hmac_test_memset_attempts_before_fail != -1 )
+	{
+		hmac_test_memset_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	/* Test libhmac_sha224_calculate_hmac with keySize <= blockSize and malloc of outer padding failing
+	 */
+	hmac_test_malloc_attempts_before_fail = 2;
+
+	result = libhmac_sha224_calculate_hmac(
+	          test_vectors[ 0 ].key,
+	          test_vectors[ 0 ].key_size,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	if( hmac_test_malloc_attempts_before_fail != -1 )
+	{
+		hmac_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	/* Test libhmac_sha224_calculate_hmac with keySize <= blockSize and memset of outer padding failing
+	 */
+	hmac_test_memset_attempts_before_fail = 2;
+
+	result = libhmac_sha224_calculate_hmac(
+	          test_vectors[ 0 ].key,
+	          test_vectors[ 0 ].key_size,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	if( hmac_test_memset_attempts_before_fail != -1 )
+	{
+		hmac_test_memset_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	/* Test libhmac_sha224_calculate_hmac with keySize > blockSize and libhmac_sha224_context_initialize failing
+	 */
+	hmac_test_malloc_attempts_before_fail = 1;
+
+	result = libhmac_sha224_calculate_hmac(
+	          long_key,
+	          131,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	if( hmac_test_malloc_attempts_before_fail != -1 )
+	{
+		hmac_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	/* Test libhmac_sha224_calculate_hmac with keySize > blockSize and libhmac_sha224_context_update failing
+	 */
+	hmac_test_memcpy_attempts_before_fail = 1;
+
+	result = libhmac_sha224_calculate_hmac(
+	          long_key,
+	          131,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	if( hmac_test_memcpy_attempts_before_fail != -1 )
+	{
+		hmac_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	/* Test libhmac_sha224_calculate_hmac with keySize > blockSize and libhmac_sha224_context_finalize failing
+	 */
+	hmac_test_memset_attempts_before_fail = 3;
+
+	result = libhmac_sha224_calculate_hmac(
+	          long_key,
+	          131,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	if( hmac_test_memset_attempts_before_fail != -1 )
+	{
+		hmac_test_memset_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	/* Test libhmac_sha224_calculate_hmac with keySize > blockSize and memset of key data failing
+	 */
+	hmac_test_memset_attempts_before_fail = 7;
+
+	result = libhmac_sha224_calculate_hmac(
+	          long_key,
+	          131,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	if( hmac_test_memset_attempts_before_fail != -1 )
+	{
+		hmac_test_memset_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	/* Test libhmac_sha224_calculate_hmac with keySize > blockSize and memcpy of key hash failing
+	 */
+	hmac_test_memcpy_attempts_before_fail = 4;
+
+	result = libhmac_sha224_calculate_hmac(
+	          long_key,
+	          131,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	if( hmac_test_memcpy_attempts_before_fail != -1 )
+	{
+		hmac_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	/* Test libhmac_sha224_calculate_hmac with keySize > blockSize and malloc of inner padding failing
+	 */
+	hmac_test_malloc_attempts_before_fail = 2;
+
+	result = libhmac_sha224_calculate_hmac(
+	          long_key,
+	          131,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	if( hmac_test_malloc_attempts_before_fail != -1 )
+	{
+		hmac_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	/* Test libhmac_sha224_calculate_hmac with keySize > blockSize and memset of inner padding failing
+	 */
+	hmac_test_memset_attempts_before_fail = 8;
+
+	result = libhmac_sha224_calculate_hmac(
+	          long_key,
+	          131,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	if( hmac_test_memset_attempts_before_fail != -1 )
+	{
+		hmac_test_memset_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	/* Test libhmac_sha224_calculate_hmac with keySize > blockSize and malloc of outer padding failing
+	 */
+	hmac_test_malloc_attempts_before_fail = 3;
+
+	result = libhmac_sha224_calculate_hmac(
+	          long_key,
+	          131,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	if( hmac_test_malloc_attempts_before_fail != -1 )
+	{
+		hmac_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	/* Test libhmac_sha224_calculate_hmac with keySize > blockSize and memset of outer padding failing
+	 */
+	hmac_test_memset_attempts_before_fail = 9;
+
+	result = libhmac_sha224_calculate_hmac(
+	          long_key,
+	          131,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	if( hmac_test_memset_attempts_before_fail != -1 )
+	{
+		hmac_test_memset_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
 #endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
-
-/* TODO add tests for key_size <= block_size and memcpy failing */
-
-/* TODO add tests for key_size <= block_size and memset failing */
-
-/* TODO add tests for key_size > block_size and libhmac_sha224_initialize failing */
-
-/* TODO add tests for key_size > block_size and libhmac_sha224_update failing */
-
-/* TODO add tests for key_size > block_size and libhmac_sha224_finalize failing */
-
-/* TODO add tests for key_size > block_size and memset failing */
-
-/* TODO add tests for key_size > block_size and memcpy failing */
-
-/* TODO add tests for malloc of inner_padding failing */
-
-/* TODO add tests for memset of inner_padding failing */
-
-/* TODO add tests for malloc of outer_padding failing */
-
-/* TODO add tests for memset of outer_padding failing */
 
 	return( 1 );
 
@@ -445,6 +917,770 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libhmac_sha224_initialize function
+ * Returns 1 if successful or 0 if not
+ */
+int hmac_test_sha224_initialize(
+     void )
+{
+	libcerror_error_t *error        = NULL;
+	libhmac_sha224_context_t *context  = NULL;
+	int result                      = 0;
+
+#if defined( HAVE_HMAC_TEST_MEMORY )
+	int number_of_malloc_fail_tests = 1;
+	int number_of_memset_fail_tests = 1;
+	int test_number                 = 0;
+#endif
+
+	/* Test error cases
+	 */
+	result = libhmac_sha224_initialize(
+	          NULL,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	context = (libhmac_sha224_context_t *) 0x12345678UL;
+
+	result = libhmac_sha224_initialize(
+	          &context,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	context = NULL;
+
+#if defined( HAVE_HMAC_TEST_MEMORY )
+
+	/* 1 fail in memory_allocate
+	 */
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
+	{
+		/* Test libhmac_sha224_initialize with malloc failing
+		 */
+		hmac_test_malloc_attempts_before_fail = test_number;
+
+		result = libhmac_sha224_initialize(
+		          &context,
+		          &error );
+
+		if( hmac_test_malloc_attempts_before_fail != -1 )
+		{
+			hmac_test_malloc_attempts_before_fail = -1;
+
+			if( context != NULL )
+			{
+				libhmac_sha224_free(
+				 &context,
+				 NULL );
+			}
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NULL(
+			 "context",
+			 context );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	/* 1 fail in memory_set
+	 */
+	for( test_number = 0;
+	     test_number < number_of_memset_fail_tests;
+	     test_number++ )
+	{
+		/* Test libhmac_sha224_initialize with memset failing
+		 */
+		hmac_test_memset_attempts_before_fail = test_number;
+
+		result = libhmac_sha224_initialize(
+		          &context,
+		          &error );
+
+		if( hmac_test_memset_attempts_before_fail != -1 )
+		{
+			hmac_test_memset_attempts_before_fail = -1;
+
+			if( context != NULL )
+			{
+				libhmac_sha224_free(
+				 &context,
+				 NULL );
+			}
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NULL(
+			 "context",
+			 context );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
+
+	/* Test a valid initialize and free
+	 */
+	result = libhmac_sha224_initialize(
+	          &context,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "context",
+	 context );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhmac_sha224_free(
+	          &context,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "context",
+	 context );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( context != NULL )
+	{
+		libhmac_sha224_free(
+		 &context,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libhmac_sha224_free function
+ * Returns 1 if successful or 0 if not
+ */
+int hmac_test_sha224_free(
+     void )
+{
+	libcerror_error_t *error = NULL;
+	int result               = 0;
+
+	/* Test error cases
+	 */
+	result = libhmac_sha224_free(
+	          NULL,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libhmac_sha224_update function
+ * Returns 1 if successful or 0 if not
+ */
+int hmac_test_sha224_update(
+     void )
+{
+	uint8_t data[ 128 ];
+
+	libcerror_error_t *error        = NULL;
+	libhmac_sha224_context_t *context  = NULL;
+	size_t maximum_size             = 0;
+	int result                      = 0;
+
+#if defined( HAVE_HMAC_TEST_MEMORY )
+	int number_of_memcpy_fail_tests = 1;
+	int number_of_memset_fail_tests = 1;
+	int test_number                 = 0;
+#endif
+
+	maximum_size = (size_t) SSIZE_MAX;
+
+	/* Initialize test
+	 */
+	result = libhmac_sha224_initialize(
+	          &context,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "context",
+	 context );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Initialize data
+	 */
+	memory_set(
+	 data,
+	 0,
+	 128 );
+
+	/* Test regular cases
+	 */
+	result = libhmac_sha224_update(
+	          context,
+	          data,
+	          128,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhmac_sha224_update(
+	          context,
+	          data,
+	          0,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libhmac_sha224_update(
+	          NULL,
+	          data,
+	          128,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libhmac_sha224_update(
+	          context,
+	          NULL,
+	          128,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( maximum_size > 0 )
+	{
+		result = libhmac_sha224_update(
+		          context,
+		          data,
+		          maximum_size + 1,
+		          &error );
+
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+#if defined( HAVE_HMAC_TEST_MEMORY )
+
+	/* 1 fail in memory_copy
+	 */
+	for( test_number = 0;
+	     test_number < number_of_memcpy_fail_tests;
+	     test_number++ )
+	{
+		/* Test libhmac_sha224_update with memcpy failing
+		 */
+		hmac_test_memcpy_attempts_before_fail = test_number;
+
+		result = libhmac_sha224_update(
+		          context,
+		          data,
+		          128,
+		          &error );
+
+		if( hmac_test_memcpy_attempts_before_fail != -1 )
+		{
+			hmac_test_memcpy_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	/* 1 fail in memory_set
+	 */
+	for( test_number = 0;
+	     test_number < number_of_memset_fail_tests;
+	     test_number++ )
+	{
+		/* Test libhmac_sha224_update with memset failing
+		 */
+		hmac_test_memset_attempts_before_fail = test_number;
+
+		result = libhmac_sha224_update(
+		          context,
+		          data,
+		          128,
+		          &error );
+
+		if( hmac_test_memset_attempts_before_fail != -1 )
+		{
+			hmac_test_memset_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
+
+	/* Clean up
+	 */
+	result = libhmac_sha224_free(
+	          &context,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "context",
+	 context );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( context != NULL )
+	{
+		libhmac_sha224_free(
+		 &context,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libhmac_sha224_finalize function
+ * Returns 1 if successful or 0 if not
+ */
+int hmac_test_sha224_finalize(
+     void )
+{
+	uint8_t data[ 128 ];
+	uint8_t hash[ LIBHMAC_SHA224_HASH_SIZE ];
+
+	uint8_t expected_hash[ LIBHMAC_SHA224_HASH_SIZE ] = {
+		0x23, 0x09, 0x7d, 0x22, 0x34, 0x05, 0xd8, 0x22,
+		0x86, 0x42, 0xa4, 0x77, 0xbd, 0xa2, 0x55, 0xb3,
+		0x2a, 0xad, 0xbc, 0xe4, 0xbd, 0xa0, 0xb3, 0xf7,
+		0xe3, 0x6c, 0x9d, 0xa7 };
+
+	libcerror_error_t *error        = NULL;
+	libhmac_sha224_context_t *context  = NULL;
+	size_t maximum_size             = 0;
+	int result                      = 0;
+
+#if defined( HAVE_HMAC_TEST_MEMORY )
+	int number_of_memset_fail_tests = 2;
+	int test_number                 = 0;
+#endif
+
+	maximum_size = (size_t) SSIZE_MAX;
+
+	/* Initialize test
+	 */
+	result = libhmac_sha224_initialize(
+	          &context,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "context",
+	 context );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases: SHA-224 of "abc"
+	 */
+	data[ 0 ] = (uint8_t) 'a';
+	data[ 1 ] = (uint8_t) 'b';
+	data[ 2 ] = (uint8_t) 'c';
+
+	result = libhmac_sha224_update(
+	          context,
+	          data,
+	          3,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhmac_sha224_finalize(
+	          context,
+	          hash,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Check the SHA-224 value of "abc"
+	 */
+	result = memory_compare(
+	          hash,
+	          expected_hash,
+	          LIBHMAC_SHA224_HASH_SIZE );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	result = libhmac_sha224_free(
+	          &context,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "context",
+	 context );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libhmac_sha224_initialize(
+	          &context,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "context",
+	 context );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhmac_sha224_finalize(
+	          NULL,
+	          hash,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libhmac_sha224_finalize(
+	          context,
+	          NULL,
+	          LIBHMAC_SHA224_HASH_SIZE,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	if( maximum_size > 0 )
+	{
+		result = libhmac_sha224_finalize(
+		          context,
+		          hash,
+		          maximum_size + 1,
+		          &error );
+
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	result = libhmac_sha224_finalize(
+	          context,
+	          hash,
+	          27,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_HMAC_TEST_MEMORY )
+
+	/* 2 fails in memory_set
+	 */
+	for( test_number = 0;
+	     test_number < number_of_memset_fail_tests;
+	     test_number++ )
+	{
+		/* Test libhmac_sha224_finalize with memset failing
+		 */
+		hmac_test_memset_attempts_before_fail = test_number;
+
+		result = libhmac_sha224_finalize(
+		          context,
+		          hash,
+		          LIBHMAC_SHA224_HASH_SIZE,
+		          &error );
+
+		if( hmac_test_memset_attempts_before_fail != -1 )
+		{
+			hmac_test_memset_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
+
+	/* Clean up
+	 */
+	result = libhmac_sha224_free(
+	          &context,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "context",
+	 context );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( context != NULL )
+	{
+		libhmac_sha224_free(
+		 &context,
+		 NULL );
 	}
 	return( 0 );
 }
@@ -472,9 +1708,24 @@ int main(
 	 "libhmac_sha224_calculate_hmac",
 	 hmac_test_sha224_calculate_hmac );
 
+	HMAC_TEST_RUN(
+	 "libhmac_sha224_initialize",
+	 hmac_test_sha224_initialize );
+
+	HMAC_TEST_RUN(
+	 "libhmac_sha224_free",
+	 hmac_test_sha224_free );
+
+	HMAC_TEST_RUN(
+	 "libhmac_sha224_update",
+	 hmac_test_sha224_update );
+
+	HMAC_TEST_RUN(
+	 "libhmac_sha224_finalize",
+	 hmac_test_sha224_finalize );
+
 	return( EXIT_SUCCESS );
 
 on_error:
 	return( EXIT_FAILURE );
 }
-

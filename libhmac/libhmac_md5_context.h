@@ -90,7 +90,7 @@ struct libhmac_internal_md5_context
 
 #if !defined( LIBHMAC_HAVE_MD5_SUPPORT )
 
-ssize_t libhmac_context_md5_transform(
+ssize_t libhmac_md5_context_transform(
          libhmac_internal_md5_context_t *internal_context,
          const uint8_t *buffer,
          size_t size,

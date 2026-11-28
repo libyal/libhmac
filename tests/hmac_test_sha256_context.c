@@ -47,9 +47,9 @@
 #include "hmac_test_memory.h"
 #include "hmac_test_unused.h"
 
-/* Make sure libhmac_sha256.h is included to define LIBHMAC_HAVE_SHA256_SUPPORT
+/* Make sure libhmac_sha256_context.h is included to define LIBHMAC_HAVE_SHA256_SUPPORT
  */
-#include "../libhmac/libhmac_sha256.h"
+#include "../libhmac/libhmac_sha256_context.h"
 
 #if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
 
@@ -554,7 +554,7 @@ int hmac_test_sha256_context_initialize(
 #endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) */
 
 #else
-#if defined( HAVE_CAES_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+#if defined( HAVE_HMAC_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
 
 	/* Test libhmac_sha256_context_initialize with memcpy failing
 	 */
@@ -577,7 +577,7 @@ int hmac_test_sha256_context_initialize(
 	}
 	else
 	{
-		CAES_TEST_ASSERT_EQUAL_INT(
+		HMAC_TEST_ASSERT_EQUAL_INT(
 		 "result",
 		 result,
 		 -1 );
@@ -586,14 +586,14 @@ int hmac_test_sha256_context_initialize(
 		 "context",
 		 context );
 
-		CAES_TEST_ASSERT_IS_NOT_NULL(
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
 		 "error",
 		 error );
 
 		libcerror_error_free(
 		 &error );
 	}
-#endif /* defined( HAVE_CAES_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
+#endif /* defined( HAVE_HMAC_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
 
 #endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_SHA_H ) && defined( SHA256_DIGEST_LENGTH ) */
 
@@ -855,7 +855,7 @@ int hmac_test_sha256_context_update(
 #endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) */
 
 #else
-#if defined( HAVE_CAES_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+#if defined( HAVE_HMAC_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
 
 	/* Test libhmac_sha256_context_update with memcpy failing
 	 */
@@ -873,12 +873,12 @@ int hmac_test_sha256_context_update(
 	}
 	else
 	{
-		CAES_TEST_ASSERT_EQUAL_INT(
+		HMAC_TEST_ASSERT_EQUAL_INT(
 		 "result",
 		 result,
 		 -1 );
 
-		CAES_TEST_ASSERT_IS_NOT_NULL(
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
 		 "error",
 		 error );
 
@@ -901,20 +901,204 @@ int hmac_test_sha256_context_update(
 	}
 	else
 	{
-		CAES_TEST_ASSERT_EQUAL_INT(
+		HMAC_TEST_ASSERT_EQUAL_INT(
 		 "result",
 		 result,
 		 -1 );
 
-		CAES_TEST_ASSERT_IS_NOT_NULL(
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
 		 "error",
 		 error );
 
 		libcerror_error_free(
 		 &error );
 	}
-#endif /* defined( HAVE_CAES_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
+#endif /* defined( HAVE_HMAC_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
 #endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_SHA_H ) && defined( SHA256_DIGEST_LENGTH ) */
+
+#if !defined( LIBHMAC_HAVE_SHA256_SUPPORT )
+
+
+	/* Test regular cases with partial block updates
+	 */
+	result = libhmac_sha256_context_free(
+	          &context,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "context",
+	 context );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhmac_sha256_context_initialize(
+	          &context,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "context",
+	 context );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Update a partial block that does not complete the block
+	 */
+	result = libhmac_sha256_context_update(
+	          context,
+	          data,
+	          20,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Update a partial block that still does not complete the block
+	 */
+	result = libhmac_sha256_context_update(
+	          context,
+	          data,
+	          10,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Update a partial block that completes the block and has remaining data
+	 */
+	result = libhmac_sha256_context_update(
+	          context,
+	          data,
+	          44,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Update a partial block that exactly completes the block
+	 */
+	result = libhmac_sha256_context_update(
+	          context,
+	          data,
+	          44,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhmac_sha256_context_update(
+	          context,
+	          data,
+	          10,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test a partially filled context block with memcpy failing
+	 */
+	( (libhmac_internal_sha256_context_t *) context )->block_offset = 20;
+
+#if defined( HAVE_HMAC_TEST_MEMORY )
+
+	hmac_test_memcpy_attempts_before_fail = 0;
+
+	result = libhmac_sha256_context_update(
+	          context,
+	          data,
+	          44,
+	          &error );
+
+	if( hmac_test_memcpy_attempts_before_fail != -1 )
+	{
+		hmac_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	( (libhmac_internal_sha256_context_t *) context )->block_offset = 0;
+
+#endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
+
+	/* Test an invalid block offset value
+	 */
+	( (libhmac_internal_sha256_context_t *) context )->block_offset = LIBHMAC_SHA256_BLOCK_SIZE;
+
+	result = libhmac_sha256_context_update(
+	          context,
+	          data,
+	          16,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+#endif /* !defined( LIBHMAC_HAVE_SHA256_SUPPORT ) */
+
 
 	/* Clean up
 	 */
@@ -1008,6 +1192,198 @@ int hmac_test_sha256_context_finalize(
 	HMAC_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+#if !defined( LIBHMAC_HAVE_SHA256_SUPPORT )
+
+	/* Test regular cases with known SHA256 values
+	 */
+	{
+		uint8_t data[ 64 ];
+		size_t data_value = 0;
+
+		for( data_value = 0;
+		     data_value < 64;
+		     data_value++ )
+		{
+			data[ data_value ] = (uint8_t) data_value;
+		}
+		/* The context was finalized above and the internal state cleared, initialize a new one
+		 */
+		result = libhmac_sha256_context_free(
+		          &context,
+		          &error );
+
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		HMAC_TEST_ASSERT_IS_NULL(
+		 "context",
+		 context );
+
+		HMAC_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = libhmac_sha256_context_initialize(
+		          &context,
+		          &error );
+
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "context",
+		 context );
+
+		HMAC_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		/* 56 bytes requires a second padding block, this should equal the SHA256 of the data
+		 */
+		result = libhmac_sha256_context_update(
+		          context,
+		          data,
+		          56,
+		          &error );
+
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		HMAC_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = libhmac_sha256_context_finalize(
+		          context,
+		          hash,
+		          LIBHMAC_SHA256_HASH_SIZE,
+		          &error );
+
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		HMAC_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		{
+			uint8_t expected_hash[ LIBHMAC_SHA256_HASH_SIZE ] = {
+				0xda, 0x2a, 0xe4, 0xd6, 0xb3, 0x67, 0x48, 0xf2,
+				0xa3, 0x18, 0xf2, 0x3e, 0x7a, 0xb1, 0xdf, 0xdf,
+				0x45, 0xac, 0xdc, 0x9d, 0x04, 0x9b, 0xd8, 0x0e,
+				0x59, 0xde, 0x82, 0xa6, 0x08, 0x95, 0xf5, 0x62,
+			};
+
+			result = memory_compare(
+			          hash,
+			          expected_hash,
+			          LIBHMAC_SHA256_HASH_SIZE );
+
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 0 );
+		}
+		/* SHA256 of "abc"
+		 */
+		result = libhmac_sha256_context_free(
+		          &context,
+		          &error );
+
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		HMAC_TEST_ASSERT_IS_NULL(
+		 "context",
+		 context );
+
+		HMAC_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = libhmac_sha256_context_initialize(
+		          &context,
+		          &error );
+
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "context",
+		 context );
+
+		HMAC_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		data[ 0 ] = (uint8_t) 'a';
+		data[ 1 ] = (uint8_t) 'b';
+		data[ 2 ] = (uint8_t) 'c';
+
+		result = libhmac_sha256_context_update(
+		          context,
+		          data,
+		          3,
+		          &error );
+
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		HMAC_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = libhmac_sha256_context_finalize(
+		          context,
+		          hash,
+		          LIBHMAC_SHA256_HASH_SIZE,
+		          &error );
+
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		HMAC_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		{
+			uint8_t expected_hash[ LIBHMAC_SHA256_HASH_SIZE ] = {
+				0xba, 0x78, 0x16, 0xbf, 0x8f, 0x01, 0xcf, 0xea,
+				0x41, 0x41, 0x40, 0xde, 0x5d, 0xae, 0x22, 0x23,
+				0xb0, 0x03, 0x61, 0xa3, 0x96, 0x17, 0x7a, 0x9c,
+				0xb4, 0x10, 0xff, 0x61, 0xf2, 0x00, 0x15, 0xad,
+			};
+
+			result = memory_compare(
+			          hash,
+			          expected_hash,
+			          LIBHMAC_SHA256_HASH_SIZE );
+
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 0 );
+		}
+	}
+
+#endif /* !defined( LIBHMAC_HAVE_SHA256_SUPPORT ) */
 
 	/* Test error cases
 	 */
@@ -1254,6 +1630,240 @@ on_error:
 	return( 0 );
 }
 
+#if !defined( LIBHMAC_HAVE_SHA256_SUPPORT )
+
+#if defined( __GNUC__ ) && !defined( LIBHMAC_DLL_IMPORT )
+
+/* Tests the libhmac_sha256_context_transform function
+ * Returns 1 if successful or 0 if not
+ */
+int hmac_test_sha256_context_transform(
+     void )
+{
+	uint8_t data[ 128 ];
+	size_t data_value       = 0;
+	size_t maximum_size     = 0;
+
+	libcerror_error_t *error       = NULL;
+	libhmac_sha256_context_t *context = NULL;
+	int result                     = 0;
+
+#if defined( HAVE_HMAC_TEST_MEMORY )
+	int number_of_memcpy_fail_tests = 1;
+	int number_of_memset_fail_tests = 2;
+	int test_number                 = 0;
+#endif
+
+	maximum_size = (size_t) SSIZE_MAX;
+
+	/* Initialize test
+	 */
+	for( data_value = 0;
+	     data_value < 128;
+	     data_value++ )
+	{
+		data[ data_value ] = (uint8_t) data_value;
+	}
+	result = libhmac_sha256_context_initialize(
+	          &context,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "context",
+	 context );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = (int) libhmac_sha256_context_transform(
+	          NULL,
+	          data,
+	          128,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = (int) libhmac_sha256_context_transform(
+	          (libhmac_internal_sha256_context_t *) context,
+	          NULL,
+	          128,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = (int) libhmac_sha256_context_transform(
+	          (libhmac_internal_sha256_context_t *) context,
+	          data,
+	          maximum_size + 1,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test a regular case, 128 bytes is 2 full blocks
+	 */
+	result = (int) libhmac_sha256_context_transform(
+	          (libhmac_internal_sha256_context_t *) context,
+	          data,
+	          128,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 128 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( HAVE_HMAC_TEST_MEMORY )
+
+	/* Test libhmac_sha256_context_transform with memcpy failing
+	 */
+	for( test_number = 0;
+	     test_number < number_of_memcpy_fail_tests;
+	     test_number++ )
+	{
+		hmac_test_memcpy_attempts_before_fail = test_number;
+
+		result = (int) libhmac_sha256_context_transform(
+		          (libhmac_internal_sha256_context_t *) context,
+		          data,
+		          128,
+		          &error );
+
+		if( hmac_test_memcpy_attempts_before_fail != -1 )
+		{
+			hmac_test_memcpy_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+	/* Test libhmac_sha256_context_transform with memset failing
+	 */
+	for( test_number = 0;
+	     test_number < number_of_memset_fail_tests;
+	     test_number++ )
+	{
+		hmac_test_memset_attempts_before_fail = test_number;
+
+		result = (int) libhmac_sha256_context_transform(
+		          (libhmac_internal_sha256_context_t *) context,
+		          data,
+		          128,
+		          &error );
+
+		if( hmac_test_memset_attempts_before_fail != -1 )
+		{
+			hmac_test_memset_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
+
+	/* Clean up
+	 */
+	result = libhmac_sha256_context_free(
+	          &context,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "context",
+	 context );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( context != NULL )
+	{
+		libhmac_sha256_context_free(
+		 &context,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBHMAC_DLL_IMPORT ) */
+
+#endif /* !defined( LIBHMAC_HAVE_SHA256_SUPPORT ) */
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -1271,7 +1881,13 @@ int main(
 
 #if !defined( LIBHMAC_HAVE_SHA256_SUPPORT )
 
-	/* TODO add tests for libhmac_sha256_context_transform */
+#if defined( __GNUC__ ) && !defined( LIBHMAC_DLL_IMPORT )
+
+	HMAC_TEST_RUN(
+	 "libhmac_sha256_context_transform",
+	 hmac_test_sha256_context_transform );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBHMAC_DLL_IMPORT ) */
 
 #endif /* !defined( LIBHMAC_HAVE_SHA256_SUPPORT ) */
 
