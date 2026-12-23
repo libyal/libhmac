@@ -36,10 +36,18 @@
 #endif
 
 #if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
+#if !defined( __USE_GNU )
 #define __USE_GNU
-#include <dlfcn.h>
-#undef __USE_GNU
+#define HMAC_TEST_DEFINITION_GNU
 #endif
+
+#include <dlfcn.h>
+
+#if defined( HMAC_TEST_DEFINITION_GNU )
+#undef __USE_GNU
+#undef HMAC_TEST_DEFINITION_GNU
+#endif
+#endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) */
 
 #include "hmac_test_libcerror.h"
 #include "hmac_test_libhmac.h"
@@ -65,13 +73,27 @@ int hmac_test_MD5_Final_attempts_before_fail                                    
 
 #elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && defined( HAVE_EVP_MD5 )
 
-static int (*hmac_test_real_EVP_DigestInit_ex)(EVP_MD_CTX *, const EVP_MD *, ENGINE *)         = NULL;
-static int (*hmac_test_real_EVP_DigestUpdate)(EVP_MD_CTX *, const void *, size_t)              = NULL;
-static int (*hmac_test_real_EVP_DigestFinal_ex)(EVP_MD_CTX *, unsigned char *, unsigned int *) = NULL;
+#if !defined( HAVE_EVP_MD_CTX_INIT )
+static EVP_MD_CTX *(*hmac_test_real_EVP_MD_CTX_new)(void)                                          = NULL;
+#endif
+#if defined( HAVE_EVP_DIGESTINIT_EX2 )
+static int (*hmac_test_real_EVP_DigestInit_ex2)(EVP_MD_CTX *, const EVP_MD *, const OSSL_PARAM *)  = NULL;
+#else
+static int (*hmac_test_real_EVP_DigestInit_ex)(EVP_MD_CTX *, const EVP_MD *, ENGINE *)             = NULL;
+#endif
+static int (*hmac_test_real_EVP_DigestUpdate)(EVP_MD_CTX *, const void *, size_t)                  = NULL;
+static int (*hmac_test_real_EVP_DigestFinal_ex)(EVP_MD_CTX *, unsigned char *, unsigned int *)     = NULL;
 
-int hmac_test_EVP_DigestInit_ex_attempts_before_fail                                           = -1;
-int hmac_test_EVP_DigestUpdate_attempts_before_fail                                            = -1;
-int hmac_test_EVP_DigestFinal_ex_attempts_before_fail                                          = -1;
+#if !defined( HAVE_EVP_MD_CTX_INIT )
+int hmac_test_EVP_MD_CTX_new_attempts_before_fail                                                  = -1;
+#endif
+#if defined( HAVE_EVP_DIGESTINIT_EX2 )
+int hmac_test_EVP_DigestInit_ex2_attempts_before_fail                                              = -1;
+#else
+int hmac_test_EVP_DigestInit_ex_attempts_before_fail                                               = -1;
+#endif
+int hmac_test_EVP_DigestUpdate_attempts_before_fail                                                = -1;
+int hmac_test_EVP_DigestFinal_ex_attempts_before_fail                                              = -1;
 
 #endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_MD5_H ) && defined( MD5_DIGEST_LENGTH ) */
 
@@ -179,6 +201,77 @@ int MD5_Final(
 
 #elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && defined( HAVE_EVP_MD5 )
 
+#if !defined( HAVE_EVP_MD_CTX_INIT )
+
+/* Custom EVP_MD_CTX_new for testing error cases
+ * Returns a context if successful or NULL otherwise
+ */
+EVP_MD_CTX *EVP_MD_CTX_new(
+             void )
+{
+	EVP_MD_CTX *context = NULL;
+
+	if( hmac_test_real_EVP_MD_CTX_new == NULL )
+	{
+		hmac_test_real_EVP_MD_CTX_new = dlsym(
+		                                 RTLD_NEXT,
+		                                 "EVP_MD_CTX_new" );
+	}
+	if( hmac_test_EVP_MD_CTX_new_attempts_before_fail == 0 )
+	{
+		hmac_test_EVP_MD_CTX_new_attempts_before_fail = -1;
+
+		return( NULL );
+	}
+	else if( hmac_test_EVP_MD_CTX_new_attempts_before_fail > 0 )
+	{
+		hmac_test_EVP_MD_CTX_new_attempts_before_fail--;
+	}
+	context = hmac_test_real_EVP_MD_CTX_new();
+
+	return( context );
+}
+
+#endif /* !defined( HAVE_EVP_MD_CTX_INIT ) */
+
+#if defined( HAVE_EVP_DIGESTINIT_EX2 )
+
+/* Custom EVP_DigestInit_ex2 for testing error cases
+ * Returns 1 if successful or 0 otherwise
+ */
+int EVP_DigestInit_ex2(
+     EVP_MD_CTX *ctx,
+     const EVP_MD *type,
+     const OSSL_PARAM *params )
+{
+	int result = 0;
+
+	if( hmac_test_real_EVP_DigestInit_ex2 == NULL )
+	{
+		hmac_test_real_EVP_DigestInit_ex2 = dlsym(
+		                                     RTLD_NEXT,
+		                                     "EVP_DigestInit_ex2" );
+	}
+	if( hmac_test_EVP_DigestInit_ex2_attempts_before_fail == 0 )
+	{
+		hmac_test_EVP_DigestInit_ex2_attempts_before_fail = -1;
+
+		return( 0 );
+	}
+	else if( hmac_test_EVP_DigestInit_ex2_attempts_before_fail > 0 )
+	{
+		hmac_test_EVP_DigestInit_ex2_attempts_before_fail--;
+	}
+	result = hmac_test_real_EVP_DigestInit_ex2(
+	          ctx,
+	          type,
+	          params );
+
+	return( result );
+}
+
+#else
+
 /* Custom EVP_DigestInit_ex for testing error cases
  * Returns 1 if successful or 0 otherwise
  */
@@ -212,6 +305,8 @@ int EVP_DigestInit_ex(
 
 	return( result );
 }
+
+#endif /* defined( HAVE_EVP_DIGESTINIT_EX2 ) */
 
 /* Custom EVP_DigestUpdate for testing error cases
  * Returns 1 if successful or 0 otherwise
@@ -514,6 +609,88 @@ int hmac_test_md5_context_initialize(
 
 #if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
 
+#if !defined( HAVE_EVP_MD_CTX_INIT )
+
+	/* Test libhmac_md5_context_initialize with EVP_MD_CTX_new failing
+	 */
+	hmac_test_EVP_MD_CTX_new_attempts_before_fail = 0;
+
+	result = libhmac_md5_context_initialize(
+	          &context,
+	          &error );
+
+	if( hmac_test_EVP_MD_CTX_new_attempts_before_fail != -1 )
+	{
+		hmac_test_EVP_MD_CTX_new_attempts_before_fail = -1;
+
+		if( context != NULL )
+		{
+			libhmac_md5_context_free(
+			 &context,
+			 NULL );
+		}
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NULL(
+		 "context",
+		 context );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* !defined( HAVE_EVP_MD_CTX_INIT ) */
+
+#if defined( HAVE_EVP_DIGESTINIT_EX2 )
+
+	/* Test libhmac_md5_context_initialize with EVP_DigestInit_ex2 failing
+	 */
+	hmac_test_EVP_DigestInit_ex2_attempts_before_fail = 0;
+
+	result = libhmac_md5_context_initialize(
+	          &context,
+	          &error );
+
+	if( hmac_test_EVP_DigestInit_ex2_attempts_before_fail != -1 )
+	{
+		hmac_test_EVP_DigestInit_ex2_attempts_before_fail = -1;
+
+		if( context != NULL )
+		{
+			libhmac_md5_context_free(
+			 &context,
+			 NULL );
+		}
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NULL(
+		 "context",
+		 context );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#else
+
 	/* Test libhmac_md5_context_initialize with EVP_DigestInit_ex failing
 	 */
 	hmac_test_EVP_DigestInit_ex_attempts_before_fail = 0;
@@ -551,10 +728,11 @@ int hmac_test_md5_context_initialize(
 		libcerror_error_free(
 		 &error );
 	}
+#endif /* defined( HAVE_EVP_DIGESTINIT_EX2 ) */
 #endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) */
 
 #else
-#if defined( HAVE_HMAC_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+#if defined( HAVE_HMAC_TEST_MEMORY )
 
 	/* Test libhmac_md5_context_initialize with memcpy failing
 	 */
@@ -593,7 +771,7 @@ int hmac_test_md5_context_initialize(
 		libcerror_error_free(
 		 &error );
 	}
-#endif /* defined( HAVE_HMAC_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
+#endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
 
 #endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_MD5_H ) && defined( MD5_DIGEST_LENGTH ) */
 
@@ -855,7 +1033,7 @@ int hmac_test_md5_context_update(
 #endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) */
 
 #else
-#if defined( HAVE_HMAC_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED )
+#if defined( HAVE_HMAC_TEST_MEMORY )
 
 	/* Test libhmac_md5_context_update with memcpy of a completed context block failing
 	 */
@@ -913,7 +1091,7 @@ int hmac_test_md5_context_update(
 		libcerror_error_free(
 		 &error );
 	}
-#endif /* defined( HAVE_HMAC_TEST_MEMORY ) && defined( OPTIMIZATION_DISABLED ) */
+#endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
 #endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_MD5_H ) && defined( MD5_DIGEST_LENGTH ) */
 
 #if !defined( LIBHMAC_HAVE_MD5_SUPPORT )
@@ -1072,6 +1250,34 @@ int hmac_test_md5_context_update(
 
 	( (libhmac_internal_md5_context_t *) context )->block_offset = 0;
 
+	/* Test copying remaining data into context block with memcpy failing
+	 */
+	hmac_test_memcpy_attempts_before_fail = 0;
+
+	result = libhmac_md5_context_update(
+	          context,
+	          data,
+	          16,
+	          &error );
+
+	if( hmac_test_memcpy_attempts_before_fail != -1 )
+	{
+		hmac_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		HMAC_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		HMAC_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
 #endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
 
 	/* Test an invalid block offset value
@@ -1140,12 +1346,30 @@ on_error:
 int hmac_test_md5_context_finalize(
      void )
 {
+#if !defined( LIBHMAC_HAVE_MD5_SUPPORT )
+	uint8_t expected_hash_56[ LIBHMAC_MD5_HASH_SIZE ] = {
+		0x51, 0xfd, 0xd1, 0xac, 0xda, 0x72, 0x40, 0x5d,
+		0xfd, 0xfa, 0x03, 0xfc, 0xb8, 0x58, 0x96, 0xd7 };
+
+	uint8_t expected_hash_abc[ LIBHMAC_MD5_HASH_SIZE ] = {
+		0x90, 0x01, 0x50, 0x98, 0x3c, 0xd2, 0x4f, 0xb0,
+		0xd6, 0x96, 0x3f, 0x7d, 0x28, 0xe1, 0x7f, 0x72 };
+
+	uint8_t data[ 64 ];
+#endif
 	uint8_t hash[ LIBHMAC_MD5_HASH_SIZE ];
 
 	libcerror_error_t *error       = NULL;
 	libhmac_md5_context_t *context = NULL;
 	size_t maximum_size            = 0;
 	int result                     = 0;
+
+#if !defined( LIBHMAC_HAVE_MD5_SUPPORT )
+	size_t data_value              = 0;
+#if defined( HAVE_HMAC_TEST_MEMORY )
+	int test_number                = 0;
+#endif
+#endif
 
 #if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_MD5_H ) && defined( MD5_DIGEST_LENGTH )
 	maximum_size = (size_t) SSIZE_MAX;
@@ -1195,185 +1419,169 @@ int hmac_test_md5_context_finalize(
 
 	/* Test regular cases with known MD5 values
 	 */
+	for( data_value = 0;
+	     data_value < 64;
+	     data_value++ )
 	{
-		uint8_t data[ 64 ];
-		size_t data_value = 0;
-
-		for( data_value = 0;
-		     data_value < 64;
-		     data_value++ )
-		{
-			data[ data_value ] = (uint8_t) data_value;
-		}
-		/* The context was finalized above and the internal state cleared, initialize a new one
-		 */
-		result = libhmac_md5_context_free(
-		          &context,
-		          &error );
-
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
-
-		HMAC_TEST_ASSERT_IS_NULL(
-		 "context",
-		 context );
-
-		HMAC_TEST_ASSERT_IS_NULL(
-		 "error",
-		 error );
-
-		result = libhmac_md5_context_initialize(
-		          &context,
-		          &error );
-
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
-
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "context",
-		 context );
-
-		HMAC_TEST_ASSERT_IS_NULL(
-		 "error",
-		 error );
-
-		/* 56 bytes requires a second padding block, this should equal the MD5 of the data
-		 */
-		result = libhmac_md5_context_update(
-		          context,
-		          data,
-		          56,
-		          &error );
-
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
-
-		HMAC_TEST_ASSERT_IS_NULL(
-		 "error",
-		 error );
-
-		result = libhmac_md5_context_finalize(
-		          context,
-		          hash,
-		          LIBHMAC_MD5_HASH_SIZE,
-		          &error );
-
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
-
-		HMAC_TEST_ASSERT_IS_NULL(
-		 "error",
-		 error );
-
-		{
-			uint8_t expected_hash[ LIBHMAC_MD5_HASH_SIZE ] = {
-				0x51, 0xfd, 0xd1, 0xac, 0xda, 0x72, 0x40, 0x5d,
-				0xfd, 0xfa, 0x03, 0xfc, 0xb8, 0x58, 0x96, 0xd7 };
-
-			result = memory_compare(
-			          hash,
-			          expected_hash,
-			          LIBHMAC_MD5_HASH_SIZE );
-
-			HMAC_TEST_ASSERT_EQUAL_INT(
-			 "result",
-			 result,
-			 0 );
-		}
-		/* MD5 of "abc"
-		 */
-		result = libhmac_md5_context_free(
-		          &context,
-		          &error );
-
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
-
-		HMAC_TEST_ASSERT_IS_NULL(
-		 "context",
-		 context );
-
-		HMAC_TEST_ASSERT_IS_NULL(
-		 "error",
-		 error );
-
-		result = libhmac_md5_context_initialize(
-		          &context,
-		          &error );
-
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
-
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "context",
-		 context );
-
-		HMAC_TEST_ASSERT_IS_NULL(
-		 "error",
-		 error );
-
-		data[ 0 ] = (uint8_t) 'a';
-		data[ 1 ] = (uint8_t) 'b';
-		data[ 2 ] = (uint8_t) 'c';
-
-		result = libhmac_md5_context_update(
-		          context,
-		          data,
-		          3,
-		          &error );
-
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
-
-		HMAC_TEST_ASSERT_IS_NULL(
-		 "error",
-		 error );
-
-		result = libhmac_md5_context_finalize(
-		          context,
-		          hash,
-		          LIBHMAC_MD5_HASH_SIZE,
-		          &error );
-
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 1 );
-
-		HMAC_TEST_ASSERT_IS_NULL(
-		 "error",
-		 error );
-
-		{
-			uint8_t expected_hash[ LIBHMAC_MD5_HASH_SIZE ] = {
-				0x90, 0x01, 0x50, 0x98, 0x3c, 0xd2, 0x4f, 0xb0,
-				0xd6, 0x96, 0x3f, 0x7d, 0x28, 0xe1, 0x7f, 0x72 };
-
-			result = memory_compare(
-			          hash,
-			          expected_hash,
-			          LIBHMAC_MD5_HASH_SIZE );
-
-			HMAC_TEST_ASSERT_EQUAL_INT(
-			 "result",
-			 result,
-			 0 );
-		}
+		data[ data_value ] = (uint8_t) data_value;
 	}
+	/* The context was finalized above and the internal state cleared, initialize a new one
+	 */
+	result = libhmac_md5_context_free(
+	          &context,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "context",
+	 context );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhmac_md5_context_initialize(
+	          &context,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "context",
+	 context );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* 56 bytes requires a second padding block, this should equal the MD5 of the data
+	 */
+	result = libhmac_md5_context_update(
+	          context,
+	          data,
+	          56,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhmac_md5_context_finalize(
+	          context,
+	          hash,
+	          LIBHMAC_MD5_HASH_SIZE,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          hash,
+	          expected_hash_56,
+	          LIBHMAC_MD5_HASH_SIZE );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* MD5 of "abc"
+	 */
+	result = libhmac_md5_context_free(
+	          &context,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "context",
+	 context );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhmac_md5_context_initialize(
+	          &context,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "context",
+	 context );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	data[ 0 ] = (uint8_t) 'a';
+	data[ 1 ] = (uint8_t) 'b';
+	data[ 2 ] = (uint8_t) 'c';
+
+	result = libhmac_md5_context_update(
+	          context,
+	          data,
+	          3,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libhmac_md5_context_finalize(
+	          context,
+	          hash,
+	          LIBHMAC_MD5_HASH_SIZE,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          hash,
+	          expected_hash_abc,
+	          LIBHMAC_MD5_HASH_SIZE );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
 
 #endif /* !defined( LIBHMAC_HAVE_MD5_SUPPORT ) */
 
@@ -1523,65 +1731,39 @@ int hmac_test_md5_context_finalize(
 
 #else
 #if defined( HAVE_HMAC_TEST_MEMORY )
-#if defined( OPTIMIZATION_DISABLED )
 
-	/* Test libhmac_md5_context_finalize with memset of internal_context->block failing
+	/* Test libhmac_md5_context_finalize with memset failing
 	 */
-	hmac_test_memset_attempts_before_fail = 0;
-
-	result = libhmac_md5_context_finalize(
-	          context,
-	          hash,
-	          LIBHMAC_MD5_HASH_SIZE,
-	          &error );
-
-	if( hmac_test_memset_attempts_before_fail != -1 )
+	for( test_number = 0;
+	     test_number < 4;
+	     test_number++ )
 	{
-		hmac_test_memset_attempts_before_fail = -1;
-	}
-	else
-	{
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+		hmac_test_memset_attempts_before_fail = test_number;
 
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
+		result = libhmac_md5_context_finalize(
+		          context,
+		          hash,
+		          LIBHMAC_MD5_HASH_SIZE,
+		          &error );
 
-		libcerror_error_free(
-		 &error );
-	}
-#endif /* defined( OPTIMIZATION_DISABLED ) */
+		if( hmac_test_memset_attempts_before_fail != -1 )
+		{
+			hmac_test_memset_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
 
-	/* Test libhmac_md5_context_finalize with memset of internal_context failing
-	 */
-	hmac_test_memset_attempts_before_fail = 1;
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
 
-	result = libhmac_md5_context_finalize(
-	          context,
-	          hash,
-	          LIBHMAC_MD5_HASH_SIZE,
-	          &error );
-
-	if( hmac_test_memset_attempts_before_fail != -1 )
-	{
-		hmac_test_memset_attempts_before_fail = -1;
-	}
-	else
-	{
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
-
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
-
-		libcerror_error_free(
-		 &error );
+			libcerror_error_free(
+			 &error );
+		}
 	}
 #endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
 #endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_MD5_H ) && defined( MD5_DIGEST_LENGTH ) */
@@ -1633,12 +1815,12 @@ int hmac_test_md5_context_transform(
      void )
 {
 	uint8_t data[ 128 ];
-	size_t data_value       = 0;
-	size_t maximum_size     = 0;
 
-	libcerror_error_t *error       = NULL;
-	libhmac_md5_context_t *context = NULL;
-	int result                     = 0;
+	libcerror_error_t *error        = NULL;
+	libhmac_md5_context_t *context  = NULL;
+	size_t data_value               = 0;
+	size_t maximum_size             = 0;
+	int result                      = 0;
 
 #if defined( HAVE_HMAC_TEST_MEMORY )
 	int number_of_memcpy_fail_tests = 1;
@@ -1676,10 +1858,10 @@ int hmac_test_md5_context_transform(
 	/* Test error cases
 	 */
 	result = (int) libhmac_md5_context_transform(
-	          NULL,
-	          data,
-	          128,
-	          &error );
+	                NULL,
+	                data,
+	                128,
+	                &error );
 
 	HMAC_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1694,10 +1876,10 @@ int hmac_test_md5_context_transform(
 	 &error );
 
 	result = (int) libhmac_md5_context_transform(
-	          (libhmac_internal_md5_context_t *) context,
-	          NULL,
-	          128,
-	          &error );
+	                (libhmac_internal_md5_context_t *) context,
+	                NULL,
+	                128,
+	                &error );
 
 	HMAC_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1712,10 +1894,10 @@ int hmac_test_md5_context_transform(
 	 &error );
 
 	result = (int) libhmac_md5_context_transform(
-	          (libhmac_internal_md5_context_t *) context,
-	          data,
-	          maximum_size + 1,
-	          &error );
+	                (libhmac_internal_md5_context_t *) context,
+	                data,
+	                maximum_size + 1,
+	                &error );
 
 	HMAC_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1732,10 +1914,10 @@ int hmac_test_md5_context_transform(
 	/* Test a regular case, 128 bytes is two full blocks
 	 */
 	result = (int) libhmac_md5_context_transform(
-	          (libhmac_internal_md5_context_t *) context,
-	          data,
-	          128,
-	          &error );
+	                (libhmac_internal_md5_context_t *) context,
+	                data,
+	                128,
+	                &error );
 
 	HMAC_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -1757,10 +1939,10 @@ int hmac_test_md5_context_transform(
 		hmac_test_memcpy_attempts_before_fail = test_number;
 
 		result = (int) libhmac_md5_context_transform(
-		          (libhmac_internal_md5_context_t *) context,
-		          data,
-		          128,
-		          &error );
+		                (libhmac_internal_md5_context_t *) context,
+		                data,
+		                128,
+		                &error );
 
 		if( hmac_test_memcpy_attempts_before_fail != -1 )
 		{
@@ -1790,10 +1972,10 @@ int hmac_test_md5_context_transform(
 		hmac_test_memset_attempts_before_fail = test_number;
 
 		result = (int) libhmac_md5_context_transform(
-		          (libhmac_internal_md5_context_t *) context,
-		          data,
-		          128,
-		          &error );
+		                (libhmac_internal_md5_context_t *) context,
+		                data,
+		                128,
+		                &error );
 
 		if( hmac_test_memset_attempts_before_fail != -1 )
 		{

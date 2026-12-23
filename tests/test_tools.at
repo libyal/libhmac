@@ -33,8 +33,13 @@ AT_TEST_HELPER_FN(
   [if test -x "$abs_top_builddir/hmactools/$[]1"; then
     BINARY="$abs_top_builddir/hmactools/$[]1"
   elif test -x "$abs_top_builddir/hmactools/$[]1.exe"; then
-    # Prevent wine debug messages failing the test.
-    WINEDEBUG=-all
+    # Prevent wine debug and display driver messages failing the test.
+    export DISPLAY=""
+    export WAYLAND_DISPLAY=""
+    export EGL_LOG_LEVEL=fatal
+    export LIBGL_DEBUG=quiet
+    export WINEDEBUG=-all
+    export WINEDLLOVERRIDES="explorer.exe=d;winex11.drv=d;winewayland.drv=d"
 
     BINARY="$abs_top_builddir/hmactools/$[]1.exe"
   else
@@ -59,9 +64,10 @@ AT_TEST_HELPER_FN(
   # Get the last argument.
   for TEST_FILE do :; done
 
-  FILENAME=`basename "${TEST_FILE}"`
-  TEST_SET=`dirname "${TEST_FILE}"`
-  TEST_SET=`basename "${TEST_SET}"`
+  TEST_FILE_PATH=$(printf '%s\n' "${TEST_FILE}" | tr '\\' '/')
+  FILENAME=$(basename "${TEST_FILE_PATH}")
+  TEST_SET=$(dirname "${TEST_FILE_PATH}")
+  TEST_SET=$(basename "${TEST_SET}")
 
   if test "${OPTION_SET}" = "."; then
     OUTPUT_FILE="${FILENAME}.log"
@@ -96,9 +102,10 @@ AT_TEST_HELPER_FN(
   # Get the last argument.
   for TEST_FILE do :; done
 
-  FILENAME=`basename "${TEST_FILE}"`
-  TEST_SET=`dirname "${TEST_FILE}"`
-  TEST_SET=`basename "${TEST_SET}"`
+  TEST_FILE_PATH=$(printf '%s\n' "${TEST_FILE}" | tr '\\' '/')
+  FILENAME=$(basename "${TEST_FILE_PATH}")
+  TEST_SET=$(dirname "${TEST_FILE_PATH}")
+  TEST_SET=$(basename "${TEST_SET}")
 
   if test "${OPTION_SET}" = "."; then
     OUTPUT_FILE="${FILENAME}.log"
@@ -109,8 +116,9 @@ AT_TEST_HELPER_FN(
   STATUS=$?
 
   if test ${STATUS} -eq 0; then
-    # Strip header with version.
-    ${SED} -i'~' '1,2d' "${OUTPUT_FILE}"
+    # Strip header with version and carriage returns.
+    CR=$(printf '\r')
+    ${SED} -i'~' -e '1,2d' -e "s/${CR}\$//" "${OUTPUT_FILE}"
 
     ath_fn_compare_with_reference "${TEST_PROFILE}" "${TEST_SET}" "${FILENAME}" "${OUTPUT_FILE}"
     STATUS=$?
@@ -238,8 +246,55 @@ m4_define([AT_SETUP],
 
 SETUP_HELPER_FUNCTIONS
 
+RUN_TEST_BINARIES(
+  [SKIP_TOOLS_TESTS],
+  [tools_byte_size_string tools_digest_hash tools_getopt tools_output tools_signal tools_sum_handle])
+
 RUN_TEST_HMACTOOL_AND_COMPARE_STDOUT(
   [hmacsum],
   [hmacsum],
   [],
   test_inputs_hmacsum)
+
+AT_SETUP([hmacsum with option: '-h'])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([ath_fn_run_hmactools_binary hmacsum -h], [0], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([hmacsum with option: '-V'])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([ath_fn_run_hmactools_binary hmacsum -V], [0], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([hmacsum with options: '-v -p 16 -d md5,sha1' and input: 'public/test1'])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+TEST_FILE=`ath_fn_resolve_test_file "$abs_srcdir/input/public/test1"`
+AT_CHECK([ath_fn_run_hmactools_binary hmacsum -v -p 16 -d md5,sha1 "${TEST_FILE}"], [0], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([hmacsum with option: '-p 16EB' and input: 'public/test1'])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+TEST_FILE=`ath_fn_resolve_test_file "$abs_srcdir/input/public/test1"`
+AT_CHECK([ath_fn_run_hmactools_binary hmacsum -p 16EB "${TEST_FILE}"], [0], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([hmacsum with invalid process buffer size: '-p invalid'])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+TEST_FILE=`ath_fn_resolve_test_file "$abs_srcdir/input/public/test1"`
+AT_CHECK([ath_fn_run_hmactools_binary hmacsum -p invalid "${TEST_FILE}"], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([hmacsum with invalid option: '-x'])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([ath_fn_run_hmactools_binary hmacsum -x], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([hmacsum without source file])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([ath_fn_run_hmactools_binary hmacsum], [1], [ignore], [ignore])
+AT_CLEANUP
+
+AT_SETUP([hmacsum with non-existent source file])
+AT_SKIP_IF([test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+AT_CHECK([ath_fn_run_hmactools_binary hmacsum "${abs_srcdir}/input/public/nonexistent"], [1], [ignore], [ignore])
+AT_CLEANUP

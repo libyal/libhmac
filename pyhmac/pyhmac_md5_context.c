@@ -27,8 +27,8 @@
 #endif
 
 #include "pyhmac_error.h"
-#include "pyhmac_libhmac.h"
 #include "pyhmac_libcerror.h"
+#include "pyhmac_libhmac.h"
 #include "pyhmac_md5_context.h"
 #include "pyhmac_python.h"
 #include "pyhmac_unused.h"
@@ -429,7 +429,7 @@ PyObject *pyhmac_md5_context_update(
  */
 PyObject *pyhmac_md5_context_finalize(
            pyhmac_md5_context_t *pyhmac_md5_context,
-           PyObject *arguments )
+           PyObject *arguments PYHMAC_ATTRIBUTE_UNUSED )
 {
 	uint8_t md5_hash[ LIBHMAC_MD5_HASH_SIZE ];
 

@@ -525,7 +525,8 @@ int libhmac_md5_context_initialize(
 	}
 #endif /* defined( HAVE_EVP_MD_CTX_INIT ) */
 
-/* TODO use EVP_MD_fetch for EVP_DigestInit_ex2 */
+	/* TODO use EVP_MD_fetch for EVP_DigestInit_ex2
+	 */
 	evp_md_type = EVP_md5();
 
 #if defined( HAVE_EVP_DIGESTINIT_EX2 )

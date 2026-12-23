@@ -589,7 +589,8 @@ int libhmac_sha512_context_initialize(
 	}
 #endif /* defined( HAVE_EVP_MD_CTX_INIT ) */
 
-/* TODO use EVP_MD_fetch for EVP_DigestInit_ex2 */
+	/* TODO use EVP_MD_fetch for EVP_DigestInit_ex2
+	 */
 	evp_md_type = EVP_sha512();
 
 #if defined( HAVE_EVP_DIGESTINIT_EX2 )
@@ -637,7 +638,7 @@ int libhmac_sha512_context_initialize(
 		 "%s: unable to copy initial hash values.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
 #endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_SHA_H ) && defined( SHA512_DIGEST_LENGTH ) */
 

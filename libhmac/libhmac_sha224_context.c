@@ -553,7 +553,8 @@ int libhmac_sha224_context_initialize(
 	}
 #endif /* defined( HAVE_EVP_MD_CTX_INIT ) */
 
-/* TODO use EVP_MD_fetch for EVP_DigestInit_ex2 */
+	/* TODO use EVP_MD_fetch for EVP_DigestInit_ex2
+	 */
 	evp_md_type = EVP_sha224();
 
 #if defined( HAVE_EVP_DIGESTINIT_EX2 )
@@ -601,7 +602,7 @@ int libhmac_sha224_context_initialize(
 		 "%s: unable to copy initial hash values.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
 #endif /* defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_SHA_H ) && defined( SHA224_DIGEST_LENGTH ) */
 
@@ -1282,7 +1283,8 @@ int libhmac_sha224_context_finalize(
 
 		return( -1 );
 	}
-	/* Note that hash_values[ 7 ] is omitted from the hash */
+	/* Note that hash_values[ 7 ] is omitted from the hash
+	 */
 #if !defined( LIBHMAC_UNFOLLED_LOOPS )
 	for( hash_values_index = 0;
 	     hash_values_index < 7;

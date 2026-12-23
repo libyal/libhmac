@@ -683,9 +683,9 @@ on_error:
 	if( outer_padding != NULL )
 	{
 		memory_set(
-        	 outer_padding,
-	         0,
-        	 block_size );
+		 outer_padding,
+		 0,
+		 block_size );
 
 		memory_free(
 		 outer_padding );
@@ -693,9 +693,9 @@ on_error:
 	if( inner_padding != NULL )
 	{
 		memory_set(
-        	 inner_padding,
-	         0,
-        	 block_size );
+		 inner_padding,
+		 0,
+		 block_size );
 
 		memory_free(
 		 inner_padding );
@@ -703,9 +703,9 @@ on_error:
 	if( key_data != NULL )
 	{
 		memory_set(
-        	 key_data,
-	         0,
-        	 block_size );
+		 key_data,
+		 0,
+		 block_size );
 
 		memory_free(
 		 key_data );

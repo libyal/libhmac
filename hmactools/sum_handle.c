@@ -28,11 +28,11 @@
 
 #include "byte_size_string.h"
 #include "digest_hash.h"
-#include "hmactools_libhmac.h"
 #include "hmactools_libcerror.h"
 #include "hmactools_libcfile.h"
 #include "hmactools_libcpath.h"
 #include "hmactools_libcsplit.h"
+#include "hmactools_libhmac.h"
 #include "hmactools_system_split_string.h"
 #include "sum_handle.h"
 
@@ -100,7 +100,12 @@ int sum_handle_initialize(
 		 "%s: unable to clear sum handle.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *sum_handle );
+
+		*sum_handle = NULL;
+
+		return( -1 );
 	}
 	if( libcfile_file_initialize(
 	     &( ( *sum_handle )->input_handle ),
@@ -137,6 +142,12 @@ int sum_handle_initialize(
 on_error:
 	if( *sum_handle != NULL )
 	{
+		if( ( *sum_handle )->input_handle != NULL )
+		{
+			libcfile_file_free(
+			 &( ( *sum_handle )->input_handle ),
+			 NULL );
+		}
 		memory_free(
 		 *sum_handle );
 
@@ -448,9 +459,9 @@ ssize_t sum_handle_read_buffer(
 		return( -1 );
 	}
 	read_count = libcfile_file_read_buffer(
-                      sum_handle->input_handle,
-                      buffer,
-                      buffer_size,
+	              sum_handle->input_handle,
+	              buffer,
+	              buffer_size,
 	              error );
 
 	if( read_count == -1 )
@@ -575,6 +586,18 @@ int sum_handle_initialize_integrity_hash(
 	return( 1 );
 
 on_error:
+	if( sum_handle->sha256_context != NULL )
+	{
+		libhmac_sha256_context_free(
+		 &( sum_handle->sha256_context ),
+		 NULL );
+	}
+	if( sum_handle->sha224_context != NULL )
+	{
+		libhmac_sha224_context_free(
+		 &( sum_handle->sha224_context ),
+		 NULL );
+	}
 	if( sum_handle->sha1_context != NULL )
 	{
 		libhmac_sha1_context_free(
@@ -792,7 +815,7 @@ int sum_handle_finalize_integrity_hash(
 			libcerror_error_set(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBHMAC_RUNTIME_ERROR_SET_FAILED,
+			 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
 			 "%s: unable to set calculated MD5 hash string.",
 			 function );
 
@@ -1080,7 +1103,7 @@ int sum_handle_process_input(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_IO,
 			 LIBCERROR_IO_ERROR_READ_FAILED,
-			"%s: unable to read data.",
+			 "%s: unable to read data.",
 			 function );
 
 			goto on_error;
@@ -1117,7 +1140,7 @@ int sum_handle_process_input(
 		{
 			break;
 		}
-  	}
+	}
 	memory_free(
 	 buffer );
 
@@ -1167,7 +1190,6 @@ int sum_handle_set_digest_types(
 	uint8_t calculate_sha512               = 0;
 	int number_of_segments                 = 0;
 	int segment_index                      = 0;
-	int result                             = 0;
 
 	if( sum_handle == NULL )
 	{
@@ -1176,6 +1198,17 @@ int sum_handle_set_digest_types(
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
 		 "%s: invalid sum handle.",
+		 function );
+
+		return( -1 );
+	}
+	if( string == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid string.",
 		 function );
 
 		return( -1 );
@@ -1211,7 +1244,7 @@ int sum_handle_set_digest_types(
 		 "%s: unable to retrieve number of segments.",
 		 function );
 
-		return( -1 );
+		goto on_error;
 	}
 	for( segment_index = 0;
 	     segment_index < number_of_segments;
@@ -1244,7 +1277,7 @@ int sum_handle_set_digest_types(
 			 function,
 			 segment_index );
 
-			return( -1 );
+			goto on_error;
 		}
 		if( string_segment_size == 4 )
 		{
@@ -1552,7 +1585,7 @@ int sum_handle_set_digest_types(
 
 		goto on_error;
 	}
-	return( result );
+	return( 1 );
 
 on_error:
 	if( string_elements != NULL )
@@ -1583,7 +1616,18 @@ int sum_handle_set_process_buffer_size(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
-		 "%s: invalid sum_handle.",
+		 "%s: invalid sum handle.",
+		 function );
+
+		return( -1 );
+	}
+	if( string == NULL )
+	{
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
+		 "%s: invalid string.",
 		 function );
 
 		return( -1 );

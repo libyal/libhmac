@@ -28,8 +28,8 @@
 
 #include "pyhmac_error.h"
 #include "pyhmac_libhmac.h"
-#include "pyhmac_sha224.h"
 #include "pyhmac_python.h"
+#include "pyhmac_sha224.h"
 #include "pyhmac_unused.h"
 
 /* Calculates the SHA224 of the data
@@ -177,11 +177,11 @@ PyObject *pyhmac_sha224_calculate_hmac(
 	PyObject *string_object     = NULL;
 	libcerror_error_t *error    = NULL;
 	const char *data            = NULL;
-	static char *function       = "pyhmac_sha224_calculate";
+	static char *function       = "pyhmac_sha224_calculate_hmac";
 	char *key_data              = NULL;
 	static char *keyword_list[] = { "key", "data", NULL };
 	Py_ssize_t data_size        = 0;
-        Py_ssize_t key_data_size    = 0;
+	Py_ssize_t key_data_size    = 0;
 	int result                  = 0;
 
 	PYHMAC_UNREFERENCED_PARAMETER( self )

@@ -36,9 +36,9 @@ int LLVMFuzzerTestOneInput(
 	uint8_t small_hash[ 1 ];
 
 	libhmac_sha224_context_t *context = NULL;
-	size_t maximum_update_size       = 0;
-	size_t offset                    = 0;
-	size_t update_size               = 0;
+	size_t maximum_update_size        = 0;
+	size_t offset                     = 0;
+	size_t update_size                = 0;
 
 	libhmac_sha224_calculate(
 	 data,
@@ -77,7 +77,7 @@ int LLVMFuzzerTestOneInput(
 	}
 	while( offset < size )
 	{
-		maximum_update_size = 1 + ( size_t ) ( data[ offset ] & 0x7f ) * 2;
+		maximum_update_size = 1 + (size_t) ( data[ offset ] & 0x7f ) * 2;
 
 		update_size = size - offset;
 

@@ -25,8 +25,8 @@
 #include <common.h>
 #include <types.h>
 
-#include "hmactools_libcfile.h"
 #include "hmactools_libcerror.h"
+#include "hmactools_libcfile.h"
 #include "hmactools_libhmac.h"
 
 #if defined( __cplusplus )

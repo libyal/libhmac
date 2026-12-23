@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "hmac_test_libcerror.h"
 #include "hmac_test_libhmac.h"
 #include "hmac_test_macros.h"
 #include "hmac_test_unused.h"
@@ -37,12 +38,42 @@
 int hmac_test_error_free(
      void )
 {
+	libcerror_error_t *error = NULL;
+
 	/* Test invocation of function only
 	 */
 	libhmac_error_free(
 	 NULL );
 
+	/* Test freeing an error set with libcerror_error_set
+	 */
+	libcerror_error_set(
+	 &error,
+	 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	 LIBCERROR_RUNTIME_ERROR_GENERIC,
+	 "%s: test error.",
+	 "function" );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libhmac_error_free(
+	 (libhmac_error_t **) &error );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libhmac_error_free(
+		 (libhmac_error_t **) &error );
+	}
+	return( 0 );
 }
 
 /* Tests the libhmac_error_fprint function
@@ -51,13 +82,70 @@ int hmac_test_error_free(
 int hmac_test_error_fprint(
      void )
 {
+	FILE *stream             = NULL;
+	libcerror_error_t *error = NULL;
+	int print_count          = 0;
+
 	/* Test invocation of function only
 	 */
 	libhmac_error_fprint(
 	 NULL,
 	 NULL );
 
+	/* Test printing an error set with libcerror_error_set
+	 */
+	libcerror_error_set(
+	 &error,
+	 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	 LIBCERROR_RUNTIME_ERROR_GENERIC,
+	 "%s: test error.",
+	 "function" );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	stream = tmpfile();
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	print_count = libhmac_error_fprint(
+	               (libhmac_error_t *) error,
+	               stream );
+
+	HMAC_TEST_ASSERT_GREATER_THAN_INT(
+	 "print_count",
+	 print_count,
+	 0 );
+
+	libhmac_error_free(
+	 (libhmac_error_t **) &error );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	fclose(
+	 stream );
+
+	stream = NULL;
+
 	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libhmac_error_free(
+		 (libhmac_error_t **) &error );
+	}
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
+	}
+	return( 0 );
 }
 
 /* Tests the libhmac_error_sprint function
@@ -66,6 +154,11 @@ int hmac_test_error_fprint(
 int hmac_test_error_sprint(
      void )
 {
+	char string[ 256 ];
+
+	libcerror_error_t *error = NULL;
+	int print_count          = 0;
+
 	/* Test invocation of function only
 	 */
 	libhmac_error_sprint(
@@ -73,7 +166,45 @@ int hmac_test_error_sprint(
 	 NULL,
 	 0 );
 
+	/* Test printing an error set with libcerror_error_set
+	 */
+	libcerror_error_set(
+	 &error,
+	 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	 LIBCERROR_RUNTIME_ERROR_GENERIC,
+	 "%s: test error.",
+	 "function" );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	print_count = libhmac_error_sprint(
+	               (libhmac_error_t *) error,
+	               string,
+	               256 );
+
+	HMAC_TEST_ASSERT_GREATER_THAN_INT(
+	 "print_count",
+	 print_count,
+	 0 );
+
+	libhmac_error_free(
+	 (libhmac_error_t **) &error );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libhmac_error_free(
+		 (libhmac_error_t **) &error );
+	}
+	return( 0 );
 }
 
 /* Tests the libhmac_error_backtrace_fprint function
@@ -82,13 +213,70 @@ int hmac_test_error_sprint(
 int hmac_test_error_backtrace_fprint(
      void )
 {
+	FILE *stream             = NULL;
+	libcerror_error_t *error = NULL;
+	int print_count          = 0;
+
 	/* Test invocation of function only
 	 */
 	libhmac_error_backtrace_fprint(
 	 NULL,
 	 NULL );
 
+	/* Test printing the backtrace of an error set with libcerror_error_set
+	 */
+	libcerror_error_set(
+	 &error,
+	 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	 LIBCERROR_RUNTIME_ERROR_GENERIC,
+	 "%s: test error.",
+	 "function" );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	stream = tmpfile();
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "stream",
+	 stream );
+
+	print_count = libhmac_error_backtrace_fprint(
+	               (libhmac_error_t *) error,
+	               stream );
+
+	HMAC_TEST_ASSERT_GREATER_THAN_INT(
+	 "print_count",
+	 print_count,
+	 0 );
+
+	libhmac_error_free(
+	 (libhmac_error_t **) &error );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	fclose(
+	 stream );
+
+	stream = NULL;
+
 	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libhmac_error_free(
+		 (libhmac_error_t **) &error );
+	}
+	if( stream != NULL )
+	{
+		fclose(
+		 stream );
+	}
+	return( 0 );
 }
 
 /* Tests the libhmac_error_backtrace_sprint function
@@ -97,6 +285,11 @@ int hmac_test_error_backtrace_fprint(
 int hmac_test_error_backtrace_sprint(
      void )
 {
+	char string[ 256 ];
+
+	libcerror_error_t *error = NULL;
+	int print_count          = 0;
+
 	/* Test invocation of function only
 	 */
 	libhmac_error_backtrace_sprint(
@@ -104,19 +297,57 @@ int hmac_test_error_backtrace_sprint(
 	 NULL,
 	 0 );
 
+	/* Test printing the backtrace of an error set with libcerror_error_set
+	 */
+	libcerror_error_set(
+	 &error,
+	 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	 LIBCERROR_RUNTIME_ERROR_GENERIC,
+	 "%s: test error.",
+	 "function" );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	print_count = libhmac_error_backtrace_sprint(
+	               (libhmac_error_t *) error,
+	               string,
+	               256 );
+
+	HMAC_TEST_ASSERT_GREATER_THAN_INT(
+	 "print_count",
+	 print_count,
+	 0 );
+
+	libhmac_error_free(
+	 (libhmac_error_t **) &error );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
 	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libhmac_error_free(
+		 (libhmac_error_t **) &error );
+	}
+	return( 0 );
 }
 
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 int wmain(
-     int argc HMAC_TEST_ATTRIBUTE_UNUSED,
-     wchar_t * const argv[] HMAC_TEST_ATTRIBUTE_UNUSED )
+      int argc HMAC_TEST_ATTRIBUTE_UNUSED,
+      wchar_t * const argv[] HMAC_TEST_ATTRIBUTE_UNUSED )
 #else
 int main(
-     int argc HMAC_TEST_ATTRIBUTE_UNUSED,
-     char * const argv[] HMAC_TEST_ATTRIBUTE_UNUSED )
+      int argc HMAC_TEST_ATTRIBUTE_UNUSED,
+      char * const argv[] HMAC_TEST_ATTRIBUTE_UNUSED )
 #endif
 {
 	HMAC_TEST_UNREFERENCED_PARAMETER( argc )
@@ -147,4 +378,3 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 }
-

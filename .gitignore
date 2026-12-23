@@ -149,7 +149,13 @@ stamp-h[1-9]
 /tests/hmac_test_sha512
 /tests/hmac_test_sha512_context
 /tests/hmac_test_support
-/tests/input/.hmacsum/public
+/tests/hmac_test_tools_byte_size_string
+/tests/hmac_test_tools_digest_hash
+/tests/hmac_test_tools_getopt
+/tests/hmac_test_tools_output
+/tests/hmac_test_tools_signal
+/tests/hmac_test_tools_sum_handle
+/tests/input/.hmacsum/public/*.gz
 /tests/package.m4
 /tests/test_inputs_*.at
 /tests/test_library

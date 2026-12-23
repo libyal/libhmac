@@ -52,6 +52,10 @@ int hmactools_output_initialize(
 {
 	static char *function = "hmactools_output_initialize";
 
+#if !defined( __BORLANDC__ )
+	size_t buffer_size    = 0;
+#endif
+
 	if( ( stdio_mode != _IOFBF )
 	 && ( stdio_mode != _IOLBF )
 	 && ( stdio_mode != _IONBF ) )
@@ -66,11 +70,15 @@ int hmactools_output_initialize(
 		return( -1 );
 	}
 #if !defined( __BORLANDC__ )
+	if( stdio_mode != _IONBF )
+	{
+		buffer_size = BUFSIZ;
+	}
 	if( setvbuf(
 	     stdout,
 	     NULL,
 	     stdio_mode,
-	     0 ) != 0 )
+	     buffer_size ) != 0 )
 	{
 		libcerror_error_set(
 		 error,
@@ -85,7 +93,7 @@ int hmactools_output_initialize(
 	     stderr,
 	     NULL,
 	     stdio_mode,
-	     0 ) != 0 )
+	     buffer_size ) != 0 )
 	{
 		libcerror_error_set(
 		 error,

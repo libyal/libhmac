@@ -27,8 +27,8 @@
 #endif
 
 #include "pyhmac_error.h"
-#include "pyhmac_libhmac.h"
 #include "pyhmac_libcerror.h"
+#include "pyhmac_libhmac.h"
 #include "pyhmac_python.h"
 #include "pyhmac_sha1_context.h"
 #include "pyhmac_unused.h"
@@ -429,7 +429,7 @@ PyObject *pyhmac_sha1_context_update(
  */
 PyObject *pyhmac_sha1_context_finalize(
            pyhmac_sha1_context_t *pyhmac_sha1_context,
-           PyObject *arguments )
+           PyObject *arguments PYHMAC_ATTRIBUTE_UNUSED )
 {
 	uint8_t sha1_hash[ LIBHMAC_SHA1_HASH_SIZE ];
 

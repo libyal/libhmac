@@ -28,8 +28,8 @@
 #endif
 
 #include "pyhmac.h"
-#include "pyhmac_libhmac.h"
 #include "pyhmac_libcerror.h"
+#include "pyhmac_libhmac.h"
 #include "pyhmac_md5.h"
 #include "pyhmac_md5_context.h"
 #include "pyhmac_python.h"

@@ -42,20 +42,6 @@ AC_DEFUN([AX_LIBHMAC_CHECK_LOCAL],
     [ac_cv_libhmac_sha512=$ac_cv_libcrypto_sha512])
   ])
 
-dnl Function to detect if hmactools dependencies are available
-AC_DEFUN([AX_HMACTOOLS_CHECK_LOCAL],
-  [AC_CHECK_HEADERS([signal.h sys/signal.h unistd.h])
-
-  AC_CHECK_FUNCS([close getopt setvbuf])
-
-  AS_IF(
-   [test "x$ac_cv_func_close" != xyes],
-   [AC_MSG_FAILURE(
-     [Missing function: close],
-     [1])
-  ])
-])
-
 dnl Function to check if DLL support is needed
 AC_DEFUN([AX_LIBHMAC_CHECK_DLL_SUPPORT],
   [AS_IF(

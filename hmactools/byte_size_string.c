@@ -347,7 +347,7 @@ int byte_size_string_convert(
 
 		return( -1 );
 	}
-	else if( factor > 1 )
+	else if( factor > 0 )
 	{
 		byte_size_string_iterator++;
 	}
@@ -393,9 +393,11 @@ int byte_size_string_convert(
 
 			byte_size += ( remainder * 10 );
 		}
-		for( ; factor > 0; factor-- )
+		while( factor > 0 )
 		{
 			byte_size *= units;
+
+			factor--;
 		}
 	}
 #if defined( HAVE_VERBOSE_OUTPUT )

@@ -86,10 +86,13 @@ int hmac_test_sha1_calculate(
 
 	/* Initialize test
 	 */
-	memory_set(
-	 data,
-	 0,
-	 208 );
+	if( memory_set(
+	     data,
+	     0,
+	     208 ) == NULL )
+	{
+		goto on_error;
+	}
 
 	/* Test regular cases
 	 */
@@ -286,16 +289,33 @@ int hmac_test_sha1_calculate_hmac(
 		            0x97, 0xc6, 0x33, 0x56 }, 20 },
 	};
 
-	libcerror_error_t *error = NULL;
-	int result               = 0;
-	int test_number          = 0;
+	libcerror_error_t *error                  = NULL;
+	int result                                = 0;
+	int test_number                           = 0;
+
+#if defined( HAVE_HMAC_TEST_MEMORY )
+#if defined( HAVE_LIBCRYPTO )
+	int number_of_long_key_malloc_fail_tests  = 2;
+	int number_of_short_key_malloc_fail_tests = 4;
+	int number_of_short_key_memcpy_fail_tests = 1;
+	int number_of_short_key_memset_fail_tests = 3;
+#else
+	int number_of_long_key_malloc_fail_tests  = 6;
+	int number_of_short_key_malloc_fail_tests = 5;
+	int number_of_short_key_memcpy_fail_tests = 10;
+	int number_of_short_key_memset_fail_tests = 26;
+#endif
+#endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
 
 	/* Initialize test
 	 */
-	memory_set(
-	 long_key,
-	 0xaa,
-	 72 );
+	if( memory_set(
+	     long_key,
+	     0xaa,
+	     72 ) == NULL )
+	{
+		goto on_error;
+	}
 
 	/* Test regular cases
 	 */
@@ -396,519 +416,270 @@ int hmac_test_sha1_calculate_hmac(
 	libcerror_error_free(
 	 &error );
 
+	result = libhmac_sha1_calculate_hmac(
+	          test_vectors[ 0 ].key,
+	          test_vectors[ 0 ].key_size,
+	          NULL,
+	          test_vectors[ 0 ].data_size,
+	          hmac,
+	          LIBHMAC_SHA1_HASH_SIZE,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libhmac_sha1_calculate_hmac(
+	          test_vectors[ 0 ].key,
+	          test_vectors[ 0 ].key_size,
+	          test_vectors[ 0 ].data,
+	          test_vectors[ 0 ].data_size,
+	          NULL,
+	          LIBHMAC_SHA1_HASH_SIZE,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 #if defined( HAVE_HMAC_TEST_MEMORY )
 
-	/* Test libhmac_sha1_calculate_hmac with malloc failing
+	/* Test libhmac_sha1_calculate_hmac with key size <= block size and malloc failing
 	 */
-	hmac_test_malloc_attempts_before_fail = 0;
-
-	result = libhmac_sha1_calculate_hmac(
-	          test_vectors[ 0 ].key,
-	          test_vectors[ 0 ].key_size,
-	          test_vectors[ 0 ].data,
-	          test_vectors[ 0 ].data_size,
-	          hmac,
-	          LIBHMAC_SHA1_HASH_SIZE,
-	          &error );
-
-	if( hmac_test_malloc_attempts_before_fail != -1 )
+	for( test_number = 0;
+	     test_number < number_of_short_key_malloc_fail_tests;
+	     test_number++ )
 	{
-		hmac_test_malloc_attempts_before_fail = -1;
+		hmac_test_malloc_attempts_before_fail = test_number;
+
+		result = libhmac_sha1_calculate_hmac(
+		          test_vectors[ 0 ].key,
+		          test_vectors[ 0 ].key_size,
+		          test_vectors[ 0 ].data,
+		          test_vectors[ 0 ].data_size,
+		          hmac,
+		          LIBHMAC_SHA1_HASH_SIZE,
+		          &error );
+
+		if( hmac_test_malloc_attempts_before_fail != -1 )
+		{
+			hmac_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
 	}
-	else
-	{
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
-
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
-
-		libcerror_error_free(
-		 &error );
-	}
-
-	/* Test libhmac_sha1_calculate_hmac with keySize <= blockSize and memcpy failing
+	/* Test libhmac_sha1_calculate_hmac with key size <= block size and memcpy failing
 	 */
-	hmac_test_memcpy_attempts_before_fail = 0;
-
-	result = libhmac_sha1_calculate_hmac(
-	          test_vectors[ 0 ].key,
-	          test_vectors[ 0 ].key_size,
-	          test_vectors[ 0 ].data,
-	          test_vectors[ 0 ].data_size,
-	          hmac,
-	          LIBHMAC_SHA1_HASH_SIZE,
-	          &error );
-
-	if( hmac_test_memcpy_attempts_before_fail != -1 )
+	for( test_number = 0;
+	     test_number < number_of_short_key_memcpy_fail_tests;
+	     test_number++ )
 	{
-		hmac_test_memcpy_attempts_before_fail = -1;
+		hmac_test_memcpy_attempts_before_fail = test_number;
+
+		result = libhmac_sha1_calculate_hmac(
+		          test_vectors[ 0 ].key,
+		          test_vectors[ 0 ].key_size,
+		          test_vectors[ 0 ].data,
+		          test_vectors[ 0 ].data_size,
+		          hmac,
+		          LIBHMAC_SHA1_HASH_SIZE,
+		          &error );
+
+		if( hmac_test_memcpy_attempts_before_fail != -1 )
+		{
+			hmac_test_memcpy_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
 	}
-	else
-	{
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
-
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
-
-		libcerror_error_free(
-		 &error );
-	}
-
-	/* Test libhmac_sha1_calculate_hmac with keySize <= blockSize and memset failing
+	/* Test libhmac_sha1_calculate_hmac with key size <= block size and memset failing
 	 */
-	hmac_test_memset_attempts_before_fail = 0;
-
-	result = libhmac_sha1_calculate_hmac(
-	          test_vectors[ 0 ].key,
-	          test_vectors[ 0 ].key_size,
-	          test_vectors[ 0 ].data,
-	          test_vectors[ 0 ].data_size,
-	          hmac,
-	          LIBHMAC_SHA1_HASH_SIZE,
-	          &error );
-
-	if( hmac_test_memset_attempts_before_fail != -1 )
+	for( test_number = 0;
+	     test_number < number_of_short_key_memset_fail_tests;
+	     test_number++ )
 	{
-		hmac_test_memset_attempts_before_fail = -1;
+		hmac_test_memset_attempts_before_fail = test_number;
+
+		result = libhmac_sha1_calculate_hmac(
+		          test_vectors[ 0 ].key,
+		          test_vectors[ 0 ].key_size,
+		          test_vectors[ 0 ].data,
+		          test_vectors[ 0 ].data_size,
+		          hmac,
+		          LIBHMAC_SHA1_HASH_SIZE,
+		          &error );
+
+		if( hmac_test_memset_attempts_before_fail != -1 )
+		{
+			hmac_test_memset_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
 	}
-	else
-	{
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
-
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
-
-		libcerror_error_free(
-		 &error );
-	}
-
-	/* Test libhmac_sha1_calculate_hmac with keySize <= blockSize and malloc of inner padding failing
+	/* Test libhmac_sha1_calculate_hmac with key size > block size and malloc failing
 	 */
-	hmac_test_malloc_attempts_before_fail = 1;
-
-	result = libhmac_sha1_calculate_hmac(
-	          test_vectors[ 0 ].key,
-	          test_vectors[ 0 ].key_size,
-	          test_vectors[ 0 ].data,
-	          test_vectors[ 0 ].data_size,
-	          hmac,
-	          LIBHMAC_SHA1_HASH_SIZE,
-	          &error );
-
-	if( hmac_test_malloc_attempts_before_fail != -1 )
+	for( test_number = 0;
+	     test_number < number_of_long_key_malloc_fail_tests;
+	     test_number++ )
 	{
-		hmac_test_malloc_attempts_before_fail = -1;
+		hmac_test_malloc_attempts_before_fail = test_number;
+
+		result = libhmac_sha1_calculate_hmac(
+		          long_key,
+		          72,
+		          test_vectors[ 0 ].data,
+		          test_vectors[ 0 ].data_size,
+		          hmac,
+		          LIBHMAC_SHA1_HASH_SIZE,
+		          &error );
+
+		if( hmac_test_malloc_attempts_before_fail != -1 )
+		{
+			hmac_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
 	}
-	else
-	{
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+#if !defined( HAVE_LIBCRYPTO )
 
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
-
-		libcerror_error_free(
-		 &error );
-	}
-
-	/* Test libhmac_sha1_calculate_hmac with keySize <= blockSize and memset of inner padding failing
+	/* Test libhmac_sha1_calculate_hmac with key size > block size and memcpy failing
 	 */
-	hmac_test_memset_attempts_before_fail = 1;
-
-	result = libhmac_sha1_calculate_hmac(
-	          test_vectors[ 0 ].key,
-	          test_vectors[ 0 ].key_size,
-	          test_vectors[ 0 ].data,
-	          test_vectors[ 0 ].data_size,
-	          hmac,
-	          LIBHMAC_SHA1_HASH_SIZE,
-	          &error );
-
-	if( hmac_test_memset_attempts_before_fail != -1 )
+	for( test_number = 0;
+	     test_number < 8;
+	     test_number++ )
 	{
-		hmac_test_memset_attempts_before_fail = -1;
+		hmac_test_memcpy_attempts_before_fail = test_number;
+
+		result = libhmac_sha1_calculate_hmac(
+		          long_key,
+		          72,
+		          test_vectors[ 0 ].data,
+		          test_vectors[ 0 ].data_size,
+		          hmac,
+		          LIBHMAC_SHA1_HASH_SIZE,
+		          &error );
+
+		if( hmac_test_memcpy_attempts_before_fail != -1 )
+		{
+			hmac_test_memcpy_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
 	}
-	else
-	{
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
-
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
-
-		libcerror_error_free(
-		 &error );
-	}
-
-	/* Test libhmac_sha1_calculate_hmac with keySize <= blockSize and malloc of outer padding failing
+	/* Test libhmac_sha1_calculate_hmac with key size > block size and memset failing
 	 */
-	hmac_test_malloc_attempts_before_fail = 2;
-
-	result = libhmac_sha1_calculate_hmac(
-	          test_vectors[ 0 ].key,
-	          test_vectors[ 0 ].key_size,
-	          test_vectors[ 0 ].data,
-	          test_vectors[ 0 ].data_size,
-	          hmac,
-	          LIBHMAC_SHA1_HASH_SIZE,
-	          &error );
-
-	if( hmac_test_malloc_attempts_before_fail != -1 )
+	for( test_number = 0;
+	     test_number < 12;
+	     test_number++ )
 	{
-		hmac_test_malloc_attempts_before_fail = -1;
+		hmac_test_memset_attempts_before_fail = test_number;
+
+		result = libhmac_sha1_calculate_hmac(
+		          long_key,
+		          72,
+		          test_vectors[ 0 ].data,
+		          test_vectors[ 0 ].data_size,
+		          hmac,
+		          LIBHMAC_SHA1_HASH_SIZE,
+		          &error );
+
+		if( hmac_test_memset_attempts_before_fail != -1 )
+		{
+			hmac_test_memset_attempts_before_fail = -1;
+		}
+		else
+		{
+			HMAC_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			HMAC_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
 	}
-	else
-	{
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+#endif /* !defined( HAVE_LIBCRYPTO ) */
 
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
-
-		libcerror_error_free(
-		 &error );
-	}
-
-	/* Test libhmac_sha1_calculate_hmac with keySize <= blockSize and memset of outer padding failing
-	 */
-	hmac_test_memset_attempts_before_fail = 2;
-
-	result = libhmac_sha1_calculate_hmac(
-	          test_vectors[ 0 ].key,
-	          test_vectors[ 0 ].key_size,
-	          test_vectors[ 0 ].data,
-	          test_vectors[ 0 ].data_size,
-	          hmac,
-	          LIBHMAC_SHA1_HASH_SIZE,
-	          &error );
-
-	if( hmac_test_memset_attempts_before_fail != -1 )
-	{
-		hmac_test_memset_attempts_before_fail = -1;
-	}
-	else
-	{
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
-
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
-
-		libcerror_error_free(
-		 &error );
-	}
-
-	/* Test libhmac_sha1_calculate_hmac with keySize > blockSize and libhmac_sha1_context_initialize failing
-	 */
-	hmac_test_malloc_attempts_before_fail = 1;
-
-	result = libhmac_sha1_calculate_hmac(
-	          long_key,
-	          72,
-	          test_vectors[ 0 ].data,
-	          test_vectors[ 0 ].data_size,
-	          hmac,
-	          LIBHMAC_SHA1_HASH_SIZE,
-	          &error );
-
-	if( hmac_test_malloc_attempts_before_fail != -1 )
-	{
-		hmac_test_malloc_attempts_before_fail = -1;
-	}
-	else
-	{
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
-
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
-
-		libcerror_error_free(
-		 &error );
-	}
-
-	/* Test libhmac_sha1_calculate_hmac with keySize > blockSize and libhmac_sha1_context_update failing
-	 */
-	hmac_test_memcpy_attempts_before_fail = 1;
-
-	result = libhmac_sha1_calculate_hmac(
-	          long_key,
-	          72,
-	          test_vectors[ 0 ].data,
-	          test_vectors[ 0 ].data_size,
-	          hmac,
-	          LIBHMAC_SHA1_HASH_SIZE,
-	          &error );
-
-	if( hmac_test_memcpy_attempts_before_fail != -1 )
-	{
-		hmac_test_memcpy_attempts_before_fail = -1;
-	}
-	else
-	{
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
-
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
-
-		libcerror_error_free(
-		 &error );
-	}
-
-	/* Test libhmac_sha1_calculate_hmac with keySize > blockSize and libhmac_sha1_context_finalize failing
-	 */
-	hmac_test_memset_attempts_before_fail = 3;
-
-	result = libhmac_sha1_calculate_hmac(
-	          long_key,
-	          72,
-	          test_vectors[ 0 ].data,
-	          test_vectors[ 0 ].data_size,
-	          hmac,
-	          LIBHMAC_SHA1_HASH_SIZE,
-	          &error );
-
-	if( hmac_test_memset_attempts_before_fail != -1 )
-	{
-		hmac_test_memset_attempts_before_fail = -1;
-	}
-	else
-	{
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
-
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
-
-		libcerror_error_free(
-		 &error );
-	}
-
-	/* Test libhmac_sha1_calculate_hmac with keySize > blockSize and memset of key data failing
-	 */
-	hmac_test_memset_attempts_before_fail = 7;
-
-	result = libhmac_sha1_calculate_hmac(
-	          long_key,
-	          72,
-	          test_vectors[ 0 ].data,
-	          test_vectors[ 0 ].data_size,
-	          hmac,
-	          LIBHMAC_SHA1_HASH_SIZE,
-	          &error );
-
-	if( hmac_test_memset_attempts_before_fail != -1 )
-	{
-		hmac_test_memset_attempts_before_fail = -1;
-	}
-	else
-	{
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
-
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
-
-		libcerror_error_free(
-		 &error );
-	}
-
-	/* Test libhmac_sha1_calculate_hmac with keySize > blockSize and memcpy of key hash failing
-	 */
-	hmac_test_memcpy_attempts_before_fail = 4;
-
-	result = libhmac_sha1_calculate_hmac(
-	          long_key,
-	          72,
-	          test_vectors[ 0 ].data,
-	          test_vectors[ 0 ].data_size,
-	          hmac,
-	          LIBHMAC_SHA1_HASH_SIZE,
-	          &error );
-
-	if( hmac_test_memcpy_attempts_before_fail != -1 )
-	{
-		hmac_test_memcpy_attempts_before_fail = -1;
-	}
-	else
-	{
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
-
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
-
-		libcerror_error_free(
-		 &error );
-	}
-
-	/* Test libhmac_sha1_calculate_hmac with keySize > blockSize and malloc of inner padding failing
-	 */
-	hmac_test_malloc_attempts_before_fail = 2;
-
-	result = libhmac_sha1_calculate_hmac(
-	          long_key,
-	          72,
-	          test_vectors[ 0 ].data,
-	          test_vectors[ 0 ].data_size,
-	          hmac,
-	          LIBHMAC_SHA1_HASH_SIZE,
-	          &error );
-
-	if( hmac_test_malloc_attempts_before_fail != -1 )
-	{
-		hmac_test_malloc_attempts_before_fail = -1;
-	}
-	else
-	{
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
-
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
-
-		libcerror_error_free(
-		 &error );
-	}
-
-	/* Test libhmac_sha1_calculate_hmac with keySize > blockSize and memset of inner padding failing
-	 */
-	hmac_test_memset_attempts_before_fail = 8;
-
-	result = libhmac_sha1_calculate_hmac(
-	          long_key,
-	          72,
-	          test_vectors[ 0 ].data,
-	          test_vectors[ 0 ].data_size,
-	          hmac,
-	          LIBHMAC_SHA1_HASH_SIZE,
-	          &error );
-
-	if( hmac_test_memset_attempts_before_fail != -1 )
-	{
-		hmac_test_memset_attempts_before_fail = -1;
-	}
-	else
-	{
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
-
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
-
-		libcerror_error_free(
-		 &error );
-	}
-
-	/* Test libhmac_sha1_calculate_hmac with keySize > blockSize and malloc of outer padding failing
-	 */
-	hmac_test_malloc_attempts_before_fail = 3;
-
-	result = libhmac_sha1_calculate_hmac(
-	          long_key,
-	          72,
-	          test_vectors[ 0 ].data,
-	          test_vectors[ 0 ].data_size,
-	          hmac,
-	          LIBHMAC_SHA1_HASH_SIZE,
-	          &error );
-
-	if( hmac_test_malloc_attempts_before_fail != -1 )
-	{
-		hmac_test_malloc_attempts_before_fail = -1;
-	}
-	else
-	{
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
-
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
-
-		libcerror_error_free(
-		 &error );
-	}
-
-	/* Test libhmac_sha1_calculate_hmac with keySize > blockSize and memset of outer padding failing
-	 */
-	hmac_test_memset_attempts_before_fail = 9;
-
-	result = libhmac_sha1_calculate_hmac(
-	          long_key,
-	          72,
-	          test_vectors[ 0 ].data,
-	          test_vectors[ 0 ].data_size,
-	          hmac,
-	          LIBHMAC_SHA1_HASH_SIZE,
-	          &error );
-
-	if( hmac_test_memset_attempts_before_fail != -1 )
-	{
-		hmac_test_memset_attempts_before_fail = -1;
-	}
-	else
-	{
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
-
-		HMAC_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
-
-		libcerror_error_free(
-		 &error );
-	}
 #endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
 
 	return( 1 );
@@ -929,7 +700,7 @@ int hmac_test_sha1_initialize(
      void )
 {
 	libcerror_error_t *error        = NULL;
-	libhmac_sha1_context_t *context  = NULL;
+	libhmac_sha1_context_t *context = NULL;
 	int result                      = 0;
 
 #if defined( HAVE_HMAC_TEST_MEMORY )
@@ -1168,11 +939,11 @@ int hmac_test_sha1_update(
 	uint8_t data[ 128 ];
 
 	libcerror_error_t *error        = NULL;
-	libhmac_sha1_context_t *context  = NULL;
+	libhmac_sha1_context_t *context = NULL;
 	size_t maximum_size             = 0;
 	int result                      = 0;
 
-#if defined( HAVE_HMAC_TEST_MEMORY )
+#if defined( HAVE_HMAC_TEST_MEMORY ) && !defined( HAVE_LIBCRYPTO )
 	int number_of_memcpy_fail_tests = 1;
 	int number_of_memset_fail_tests = 1;
 	int test_number                 = 0;
@@ -1201,10 +972,13 @@ int hmac_test_sha1_update(
 
 	/* Initialize data
 	 */
-	memory_set(
-	 data,
-	 0,
-	 128 );
+	if( memory_set(
+	     data,
+	     0,
+	     128 ) == NULL )
+	{
+		goto on_error;
+	}
 
 	/* Test regular cases
 	 */
@@ -1297,7 +1071,7 @@ int hmac_test_sha1_update(
 		 &error );
 	}
 
-#if defined( HAVE_HMAC_TEST_MEMORY )
+#if defined( HAVE_HMAC_TEST_MEMORY ) && !defined( HAVE_LIBCRYPTO )
 
 	/* 1 fail in memory_copy
 	 */
@@ -1369,7 +1143,7 @@ int hmac_test_sha1_update(
 			 &error );
 		}
 	}
-#endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
+#endif /* defined( HAVE_HMAC_TEST_MEMORY ) && !defined( HAVE_LIBCRYPTO ) */
 
 	/* Clean up
 	 */
@@ -1422,16 +1196,22 @@ int hmac_test_sha1_finalize(
 		0x9c, 0xd0, 0xd8, 0x9d };
 
 	libcerror_error_t *error        = NULL;
-	libhmac_sha1_context_t *context  = NULL;
+	libhmac_sha1_context_t *context = NULL;
 	size_t maximum_size             = 0;
 	int result                      = 0;
 
-#if defined( HAVE_HMAC_TEST_MEMORY )
+#if defined( HAVE_HMAC_TEST_MEMORY ) && !defined( HAVE_LIBCRYPTO )
 	int number_of_memset_fail_tests = 2;
 	int test_number                 = 0;
 #endif
 
+#if defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_SHA_H ) && defined( SHA_DIGEST_LENGTH )
 	maximum_size = (size_t) SSIZE_MAX;
+#elif defined( HAVE_LIBCRYPTO ) && defined( HAVE_OPENSSL_EVP_H ) && defined( HAVE_EVP_SHA1 )
+	maximum_size = (size_t) UINT_MAX;
+#else
+	maximum_size = (size_t) SSIZE_MAX;
+#endif
 
 	/* Initialize test
 	 */
@@ -1610,7 +1390,7 @@ int hmac_test_sha1_finalize(
 	libcerror_error_free(
 	 &error );
 
-#if defined( HAVE_HMAC_TEST_MEMORY )
+#if defined( HAVE_HMAC_TEST_MEMORY ) && !defined( HAVE_LIBCRYPTO )
 
 	/* 2 fails in memory_set
 	 */
@@ -1647,7 +1427,7 @@ int hmac_test_sha1_finalize(
 			 &error );
 		}
 	}
-#endif /* defined( HAVE_HMAC_TEST_MEMORY ) */
+#endif /* defined( HAVE_HMAC_TEST_MEMORY ) && !defined( HAVE_LIBCRYPTO ) */
 
 	/* Clean up
 	 */

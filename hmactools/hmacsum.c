@@ -248,9 +248,9 @@ int main( int argc, char * const argv[] )
 	if( option_process_buffer_size != NULL )
 	{
 		result = sum_handle_set_process_buffer_size(
-			  hmacsum_sum_handle,
-			  option_process_buffer_size,
-			  &error );
+		          hmacsum_sum_handle,
+		          option_process_buffer_size,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -272,9 +272,9 @@ int main( int argc, char * const argv[] )
 	if( option_digest_types != NULL )
 	{
 		result = sum_handle_set_digest_types(
-			  hmacsum_sum_handle,
-			  option_digest_types,
-			  &error );
+		          hmacsum_sum_handle,
+		          option_digest_types,
+		          &error );
 
 		if( result == -1 )
 		{
@@ -332,9 +332,9 @@ int main( int argc, char * const argv[] )
 		goto on_error;
 	}
 	if( sum_handle_hash_values_fprint(
-	    hmacsum_sum_handle,
-	    stdout,
-	    &error ) != 1 )
+	     hmacsum_sum_handle,
+	     stdout,
+	     &error ) != 1 )
 	{
 		fprintf(
 		 stderr,

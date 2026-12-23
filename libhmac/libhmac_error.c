@@ -77,7 +77,7 @@ int libhmac_error_sprint(
  */
 int libhmac_error_backtrace_fprint(
      libhmac_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

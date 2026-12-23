@@ -51,8 +51,13 @@ m4_define([SETUP_HELPER_FUNCTIONS],
     [if test -x "$abs_builddir/$[]1"; then
       BINARY="$abs_builddir/$[]1"
     elif test -x "$abs_builddir/$[]1.exe"; then
-      # Prevent wine debug messages failing the test.
+      # Prevent wine debug and display driver messages failing the test.
+      export DISPLAY=""
+      export WAYLAND_DISPLAY=""
+      export EGL_LOG_LEVEL=fatal
+      export LIBGL_DEBUG=quiet
       export WINEDEBUG=-all
+      export WINEDLLOVERRIDES="explorer.exe=d;winex11.drv=d;winewayland.drv=d"
 
       BINARY="$abs_builddir/$[]1.exe"
     else
@@ -74,7 +79,7 @@ m4_define([SETUP_HELPER_FUNCTIONS],
     case "${OSTYPE_LOWER}" in
       cygwin*|msys*)
         if test "${USE_MINGW}" = "yes" || test "${USE_WINAPI}" = "yes"; then
-          if ! test -x ${CYGPATH}; then
+          if ! test -x "${CYGPATH}"; then
             echo "Missing cygpath"
 
             exit 77
@@ -85,17 +90,17 @@ m4_define([SETUP_HELPER_FUNCTIONS],
 
       linux-gnu*)
         if test "${USE_MINGW}" = "yes" || test "${USE_WINAPI}" = "yes"; then
-          if test -n "${WSL_DISTRO_NAME}" || grep -i "microsoft" /proc/version >/dev/null &>2; then
+          if test -n "${WSL_DISTRO_NAME}" || grep -i "microsoft" /proc/version >/dev/null 2>&1; then
             echo "Tests with WSL not supported"
 
             exit 77
           fi
-          if ! test -x ${WINEPATH}; then
+          if ! test -x "${WINEPATH}"; then
             echo "Missing winepath"
 
             exit 77
           fi
-          TEST_FILE=`${WINEPATH} -w "${TEST_FILE}" 2>/dev/null`
+          TEST_FILE=`DISPLAY="" WAYLAND_DISPLAY="" EGL_LOG_LEVEL=fatal LIBGL_DEBUG=quiet WINEDEBUG=-all WINEDLLOVERRIDES="explorer.exe=d;winex11.drv=d;winewayland.drv=d" ${WINEPATH} -w "${TEST_FILE}" 2>/dev/null`
         fi
         ;;
 
@@ -113,7 +118,7 @@ m4_define([SETUP_HELPER_FUNCTIONS],
         ;;
     esac
 
-    echo "${TEST_FILE}"
+    printf '%s\n' "${TEST_FILE}"
     ])
   ])
 
