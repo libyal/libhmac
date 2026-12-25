@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Script that runs tests.
 #
-# Version: 20261218
+# Version: 20261225
 
 initialize_configure_options()
 {
