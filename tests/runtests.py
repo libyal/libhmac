@@ -28,7 +28,7 @@ import unittest
 
 test_profile = ".pyhmac"
 input_glob = "*"
-option_sets = []
+option_sets = ["md5", "sha1", "sha224", "sha512", "all"]
 
 
 def read_ignore_list(test_profile):

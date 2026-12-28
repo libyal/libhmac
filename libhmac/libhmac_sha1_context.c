@@ -42,7 +42,7 @@
 /* RFC 3174/FIPS 180-1 based SHA-1 functions
  */
 
-/* TODO decription what these values are based on
+/* TODO description what these values are based on
  */
 static uint32_t libhmac_sha1_context_fixed_constants[ 5 ] = {
 	0x67452301UL, 0xefcdab89UL, 0x98badcfeUL, 0x10325476UL, 0xc3d2e1f0UL

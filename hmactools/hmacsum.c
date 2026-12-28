@@ -220,7 +220,7 @@ int main( int argc, char * const argv[] )
 	{
 		fprintf(
 		 stderr,
-		 "Missing soure file.\n" );
+		 "Missing source file.\n" );
 
 		usage_fprint(
 		 stdout );

@@ -43,7 +43,7 @@
 /* RFC 1321 based MD5 functions
  */
 
-/* TODO decription what these values are based on
+/* TODO description what these values are based on
  */
 static uint32_t libhmac_md5_context_fixed_constants[ 4 ] = {
 	0x67452301UL, 0xefcdab89UL, 0x98badcfeUL, 0x10325476UL

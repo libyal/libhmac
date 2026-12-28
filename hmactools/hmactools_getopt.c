@@ -516,6 +516,7 @@ void hmactools_getopt_usage_fprint(
 }
 
 /* Determines the getopt options string
+ * Returns 1 if successful or -1 on error
  */
 int hmactools_getopt_get_options_string(
      const hmactools_option_t *options,

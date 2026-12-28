@@ -2,7 +2,7 @@
 
 $ToolsTests = ""
 # TODO: read options sets from project.ini
-$OptionSets = "" -split " "
+$OptionSets = "md5 sha1 sha224 sha512 all" -split " "
 
 . .\test_functions.ps1
 
