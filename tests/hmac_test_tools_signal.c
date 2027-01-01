@@ -1,7 +1,7 @@
 /*
  * Tools signal functions test program
  *
- * Copyright (C) 2011-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2011-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -20,76 +20,19 @@
  */
 
 #include <common.h>
+#include <file_stream.h>
 #include <types.h>
-
-#if defined( HAVE_SIGNAL_H )
-#include <signal.h>
-#endif
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
-#if !defined( WINAPI ) && defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
-#if !defined( __USE_GNU )
-#define __USE_GNU
-#define HMAC_TEST_DEFINITION_GNU
-#endif
-
-#include <dlfcn.h>
-
-#if defined( HMAC_TEST_DEFINITION_GNU )
-#undef __USE_GNU
-#undef HMAC_TEST_DEFINITION_GNU
-#endif
-#endif /* !defined( WINAPI ) && defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) */
-
+#include "hmac_test_function_hooks.h"
 #include "hmac_test_libcerror.h"
 #include "hmac_test_macros.h"
 #include "hmac_test_unused.h"
 
 #include "../hmactools/hmactools_signal.h"
-
-#if !defined( WINAPI ) && defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
-
-typedef void (*hmac_test_signal_handler_t)(int);
-
-static hmac_test_signal_handler_t (*hmac_test_real_signal)(int, hmac_test_signal_handler_t) = NULL;
-int hmac_test_signal_attempts_before_fail                                                   = -1;
-
-/* Custom signal for testing error cases
- * Returns the previous handler if successful or SIG_ERR otherwise
- */
-hmac_test_signal_handler_t signal(
-                            int signum,
-                            hmac_test_signal_handler_t handler )
-{
-	hmac_test_signal_handler_t result = NULL;
-
-	if( hmac_test_real_signal == NULL )
-	{
-		hmac_test_real_signal = dlsym(
-		                         RTLD_NEXT,
-		                         "signal" );
-	}
-	if( hmac_test_signal_attempts_before_fail == 0 )
-	{
-		hmac_test_signal_attempts_before_fail = -1;
-
-		return( SIG_ERR );
-	}
-	else if( hmac_test_signal_attempts_before_fail > 0 )
-	{
-		hmac_test_signal_attempts_before_fail--;
-	}
-	result = hmac_test_real_signal(
-	          signum,
-	          handler );
-
-	return( result );
-}
-
-#endif /* !defined( WINAPI ) && defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) */
 
 void hmac_test_tools_signal_handler_function(
       hmactools_signal_t signal HMAC_TEST_ATTRIBUTE_UNUSED )
@@ -130,6 +73,13 @@ int hmac_test_tools_signal_handler(
 on_error:
 	return( 0 );
 }
+
+#if defined( _MSC_VER )
+
+	/* TODO add tests for hmactools_signal_initialize_memory_debug
+	 */
+
+#endif /* defined( _MSC_VER ) */
 
 #endif /* defined( WINAPI ) */
 
@@ -175,7 +125,7 @@ int hmac_test_tools_signal_attach(
 	libcerror_error_free(
 	 &error );
 
-#if !defined( WINAPI ) && defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
+#if !defined( WINAPI ) && defined( HAVE_HMAC_TEST_FUNCTION_HOOKS )
 
 	/* Test hmactools_signal_attach with signal failing
 	 */
@@ -203,7 +153,7 @@ int hmac_test_tools_signal_attach(
 		libcerror_error_free(
 		 &error );
 	}
-#endif /* !defined( WINAPI ) && defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) */
+#endif /* !defined( WINAPI ) && defined( HAVE_HMAC_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -252,7 +202,7 @@ int hmac_test_tools_signal_detach(
 	 "error",
 	 error );
 
-#if !defined( WINAPI ) && defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
+#if !defined( WINAPI ) && defined( HAVE_HMAC_TEST_FUNCTION_HOOKS )
 
 	/* Test hmactools_signal_detach with signal failing
 	 */
@@ -279,7 +229,20 @@ int hmac_test_tools_signal_detach(
 		libcerror_error_free(
 		 &error );
 	}
-#endif /* !defined( WINAPI ) && defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) */
+	/* Restore the default signal handler
+	 */
+	result = hmactools_signal_detach(
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* !defined( WINAPI ) && defined( HAVE_HMAC_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -312,6 +275,13 @@ int main(
 	HMAC_TEST_RUN(
 	 "hmactools_signal_handler",
 	 hmac_test_tools_signal_handler );
+
+#if defined( _MSC_VER )
+
+	/* TODO add tests for hmactools_signal_initialize_memory_debug
+	 */
+
+#endif /* defined( _MSC_VER ) */
 
 #endif /* defined( WINAPI ) */
 

@@ -1,7 +1,7 @@
 /*
  * Tools byte size string functions test program
  *
- * Copyright (C) 2011-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2011-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -20,9 +20,11 @@
  */
 
 #include <common.h>
-#include <memory.h>
+#include <file_stream.h>
+#include <narrow_string.h>
 #include <system_string.h>
 #include <types.h>
+#include <wide_string.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
@@ -297,6 +299,59 @@ int hmac_test_tools_byte_size_string_create(
 	 result,
 	 0 );
 
+	/* Test factor 7 (Z), factor 8 (Y) and factor > 8 error with small unit base
+	 */
+	result = byte_size_string_create(
+	          byte_size_string,
+	          32,
+	          (uint64_t) 10000000,
+	          10,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = byte_size_string_create(
+	          byte_size_string,
+	          32,
+	          (uint64_t) 100000000,
+	          10,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	HMAC_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = byte_size_string_create(
+	          byte_size_string,
+	          32,
+	          (uint64_t) 1000000000,
+	          10,
+	          &error );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Test error cases
 	 */
 	result = byte_size_string_create(
@@ -357,6 +412,7 @@ int hmac_test_tools_byte_size_string_convert(
 	system_character_t converted_byte_size_string[ 32 ];
 
 	libcerror_error_t *error = NULL;
+	size_t string_length     = 0;
 	uint64_t size            = 0;
 	int result               = 0;
 
@@ -633,9 +689,12 @@ int hmac_test_tools_byte_size_string_convert(
 	 "error",
 	 error );
 
+	string_length = system_string_length(
+	                 converted_byte_size_string );
+
 	result = byte_size_string_convert(
 	          converted_byte_size_string,
-	          system_string_length( converted_byte_size_string ),
+	          string_length,
 	          &size,
 	          &error );
 
@@ -667,9 +726,12 @@ int hmac_test_tools_byte_size_string_convert(
 	 "error",
 	 error );
 
+	string_length = system_string_length(
+	                 converted_byte_size_string );
+
 	result = byte_size_string_convert(
 	          converted_byte_size_string,
-	          system_string_length( converted_byte_size_string ),
+	          string_length,
 	          &size,
 	          &error );
 
@@ -703,9 +765,12 @@ int hmac_test_tools_byte_size_string_convert(
 	 "error",
 	 error );
 
+	string_length = system_string_length(
+	                 converted_byte_size_string );
+
 	result = byte_size_string_convert(
 	          converted_byte_size_string,
-	          system_string_length( converted_byte_size_string ),
+	          string_length,
 	          &size,
 	          &error );
 
@@ -739,9 +804,12 @@ int hmac_test_tools_byte_size_string_convert(
 	 "error",
 	 error );
 
+	string_length = system_string_length(
+	                 converted_byte_size_string );
+
 	result = byte_size_string_convert(
 	          converted_byte_size_string,
-	          system_string_length( converted_byte_size_string ),
+	          string_length,
 	          &size,
 	          &error );
 

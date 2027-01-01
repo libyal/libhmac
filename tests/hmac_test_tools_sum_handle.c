@@ -1,7 +1,7 @@
 /*
  * Tools sum handle type test program
  *
- * Copyright (C) 2011-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2011-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -39,14 +39,20 @@
 
 #define HMAC_TEST_TOOLS_SUM_HANDLE_INPUT_FILENAME	"hmac_test_tools_sum_handle_input.tmp"
 
+static uint8_t hmac_test_tools_sum_handle_data[ 3 ] = {
+	(uint8_t) 'a',
+	(uint8_t) 'b',
+	(uint8_t) 'c' };
+
 /* Creates the test input file that consists of abc
  * Returns 1 if successful or 0 if not
  */
 static int hmac_test_tools_sum_handle_create_input_file(
-         void )
+            void )
 {
-	FILE *stream = NULL;
-	int result   = 0;
+	FILE *stream       = NULL;
+	size_t write_count = 0;
+	int result         = 0;
 
 	stream = fopen(
 	          HMAC_TEST_TOOLS_SUM_HANDLE_INPUT_FILENAME,
@@ -56,13 +62,13 @@ static int hmac_test_tools_sum_handle_create_input_file(
 	{
 		return( 0 );
 	}
-	result = fwrite(
-	          "abc",
-	          1,
-	          3,
-	          stream );
+	write_count = fwrite(
+	               "abc",
+	               1,
+	               3,
+	               stream );
 
-	if( result != 3 )
+	if( write_count != 3 )
 	{
 		fclose(
 		 stream );
@@ -83,7 +89,7 @@ static int hmac_test_tools_sum_handle_create_input_file(
  * Returns 1 if successful or 0 if not
  */
 static int hmac_test_tools_sum_handle_remove_input_file(
-         void )
+            void )
 {
 	int result = 0;
 
@@ -173,6 +179,8 @@ int hmac_test_tools_sum_handle_initialize(
 	          &sum_handle,
 	          &error );
 
+	sum_handle = NULL;
+
 	HMAC_TEST_ASSERT_EQUAL_INT(
 	 "result",
 	 result,
@@ -184,8 +192,6 @@ int hmac_test_tools_sum_handle_initialize(
 
 	libcerror_error_free(
 	 &error );
-
-	sum_handle = NULL;
 
 #if defined( HAVE_HMAC_TEST_MEMORY )
 
@@ -643,16 +649,16 @@ int hmac_test_tools_sum_handle_read_buffer(
 
 	/* Test error cases
 	 */
-	result = sum_handle_read_buffer(
-	          NULL,
-	          buffer,
-	          16,
-	          &error );
+	read_count = sum_handle_read_buffer(
+	              NULL,
+	              buffer,
+	              16,
+	              &error );
 
-	HMAC_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 (int) result,
-	 -1 );
+	HMAC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
 
 	HMAC_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -678,16 +684,16 @@ int hmac_test_tools_sum_handle_read_buffer(
 	 "error",
 	 error );
 
-	result = sum_handle_read_buffer(
-	          sum_handle,
-	          NULL,
-	          16,
-	          &error );
+	read_count = sum_handle_read_buffer(
+	              sum_handle,
+	              NULL,
+	              16,
+	              &error );
 
-	HMAC_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 (int) result,
-	 -1 );
+	HMAC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
 
 	HMAC_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -698,16 +704,16 @@ int hmac_test_tools_sum_handle_read_buffer(
 
 	if( maximum_size > 0 )
 	{
-		result = sum_handle_read_buffer(
-		          sum_handle,
-		          buffer,
-		          maximum_size + 1,
-		          &error );
+		read_count = sum_handle_read_buffer(
+		              sum_handle,
+		              buffer,
+		              maximum_size + 1,
+		              &error );
 
-		HMAC_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 (int) result,
-		 -1 );
+		HMAC_TEST_ASSERT_EQUAL_SSIZE(
+		 "read_count",
+		 read_count,
+		 (ssize_t) -1 );
 
 		HMAC_TEST_ASSERT_IS_NOT_NULL(
 		 "error",
@@ -718,16 +724,16 @@ int hmac_test_tools_sum_handle_read_buffer(
 	}
 	/* Test reading from an unopened input handle
 	 */
-	result = sum_handle_read_buffer(
-	          sum_handle,
-	          buffer,
-	          16,
-	          &error );
+	read_count = sum_handle_read_buffer(
+	              sum_handle,
+	              buffer,
+	              16,
+	              &error );
 
-	HMAC_TEST_ASSERT_EQUAL_INT(
-	 "result",
-	 (int) result,
-	 -1 );
+	HMAC_TEST_ASSERT_EQUAL_SSIZE(
+	 "read_count",
+	 read_count,
+	 (ssize_t) -1 );
 
 	HMAC_TEST_ASSERT_IS_NOT_NULL(
 	 "error",
@@ -735,6 +741,7 @@ int hmac_test_tools_sum_handle_read_buffer(
 
 	libcerror_error_free(
 	 &error );
+
 	/* Test regular cases
 	 */
 	result = hmac_test_tools_sum_handle_create_input_file();
@@ -758,13 +765,11 @@ int hmac_test_tools_sum_handle_read_buffer(
 	 "error",
 	 error );
 
-	result = sum_handle_read_buffer(
-	          sum_handle,
-	          buffer,
-	          16,
-	          &error );
-
-	read_count = result;
+	read_count = sum_handle_read_buffer(
+	              sum_handle,
+	              buffer,
+	              16,
+	              &error );
 
 	HMAC_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
@@ -775,13 +780,11 @@ int hmac_test_tools_sum_handle_read_buffer(
 	 "error",
 	 error );
 
-	result = sum_handle_read_buffer(
-	          sum_handle,
-	          buffer,
-	          16,
-	          &error );
-
-	read_count = result;
+	read_count = sum_handle_read_buffer(
+	              sum_handle,
+	              buffer,
+	              16,
+	              &error );
 
 	HMAC_TEST_ASSERT_EQUAL_SSIZE(
 	 "read_count",
@@ -854,11 +857,6 @@ on_error:
 int hmac_test_tools_sum_handle_integrity_hash(
      void )
 {
-	uint8_t buffer[ 3 ] = {
-		(uint8_t) 'a',
-		(uint8_t) 'b',
-		(uint8_t) 'c' };
-
 	libcerror_error_t *error           = NULL;
 	sum_handle_t *sum_handle           = NULL;
 	system_character_t *saved_string   = NULL;
@@ -889,7 +887,7 @@ int hmac_test_tools_sum_handle_integrity_hash(
 
 	result = sum_handle_update_integrity_hash(
 	          NULL,
-	          buffer,
+	          hmac_test_tools_sum_handle_data,
 	          3,
 	          &error );
 
@@ -977,7 +975,7 @@ int hmac_test_tools_sum_handle_integrity_hash(
 
 	result = sum_handle_update_integrity_hash(
 	          sum_handle,
-	          buffer,
+	          hmac_test_tools_sum_handle_data,
 	          0,
 	          &error );
 
@@ -997,7 +995,7 @@ int hmac_test_tools_sum_handle_integrity_hash(
 	{
 		result = sum_handle_update_integrity_hash(
 		          sum_handle,
-		          buffer,
+		          hmac_test_tools_sum_handle_data,
 		          maximum_size + 1,
 		          &error );
 
@@ -1015,7 +1013,7 @@ int hmac_test_tools_sum_handle_integrity_hash(
 	}
 	result = sum_handle_update_integrity_hash(
 	          sum_handle,
-	          buffer,
+	          hmac_test_tools_sum_handle_data,
 	          3,
 	          &error );
 
@@ -1283,7 +1281,7 @@ int hmac_test_tools_sum_handle_integrity_hash(
 
 	result = sum_handle_update_integrity_hash(
 	          sum_handle,
-	          buffer,
+	          hmac_test_tools_sum_handle_data,
 	          3,
 	          &error );
 
@@ -1343,7 +1341,7 @@ int hmac_test_tools_sum_handle_integrity_hash(
 
 	result = sum_handle_update_integrity_hash(
 	          sum_handle,
-	          buffer,
+	          hmac_test_tools_sum_handle_data,
 	          3,
 	          &error );
 
@@ -1453,7 +1451,7 @@ int hmac_test_tools_sum_handle_integrity_hash(
 	 */
 	result = sum_handle_update_integrity_hash(
 	          sum_handle,
-	          buffer,
+	          hmac_test_tools_sum_handle_data,
 	          3,
 	          &error );
 
@@ -1512,7 +1510,7 @@ int hmac_test_tools_sum_handle_integrity_hash(
 
 	result = sum_handle_update_integrity_hash(
 	          sum_handle,
-	          buffer,
+	          hmac_test_tools_sum_handle_data,
 	          3,
 	          &error );
 
@@ -1571,7 +1569,7 @@ int hmac_test_tools_sum_handle_integrity_hash(
 
 	result = sum_handle_update_integrity_hash(
 	          sum_handle,
-	          buffer,
+	          hmac_test_tools_sum_handle_data,
 	          3,
 	          &error );
 
@@ -2602,11 +2600,6 @@ on_error:
 int hmac_test_tools_sum_handle_hash_values_fprint(
      void )
 {
-	uint8_t buffer[ 3 ] = {
-		(uint8_t) 'a',
-		(uint8_t) 'b',
-		(uint8_t) 'c' };
-
 	FILE *stream             = NULL;
 	libcerror_error_t *error = NULL;
 	sum_handle_t *sum_handle = NULL;
@@ -2696,7 +2689,7 @@ int hmac_test_tools_sum_handle_hash_values_fprint(
 
 	result = sum_handle_update_integrity_hash(
 	          sum_handle,
-	          buffer,
+	          hmac_test_tools_sum_handle_data,
 	          3,
 	          &error );
 
@@ -2748,6 +2741,8 @@ int hmac_test_tools_sum_handle_hash_values_fprint(
 
 	result = fclose(
 	          stream );
+
+	stream = NULL;
 
 	HMAC_TEST_ASSERT_EQUAL_INT(
 	 "result",

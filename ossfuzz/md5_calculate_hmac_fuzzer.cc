@@ -7,7 +7,7 @@
  * [ 4 + key_size, ... ]  message
  * If the input is smaller than 4 bytes the key size is 0
  *
- * Copyright (C) 2011-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2011-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *

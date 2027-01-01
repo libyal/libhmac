@@ -1,7 +1,7 @@
 /*
  * Tools output functions test program
  *
- * Copyright (C) 2011-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2011-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -21,75 +21,27 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
+#include <narrow_string.h>
 #include <system_string.h>
 #include <types.h>
+
+#include <stdio.h>
+
+#if defined( HAVE_IO_H ) || defined( WINAPI )
+#include <io.h>
+#endif
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
 #endif
 
-#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
-#if !defined( __USE_GNU )
-#define __USE_GNU
-#define HMAC_TEST_DEFINITION_GNU
-#endif
-
-#include <dlfcn.h>
-
-#if defined( HMAC_TEST_DEFINITION_GNU )
-#undef __USE_GNU
-#undef HMAC_TEST_DEFINITION_GNU
-#endif
-#endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) */
-
+#include "hmac_test_function_hooks.h"
 #include "hmac_test_libcerror.h"
 #include "hmac_test_macros.h"
 #include "hmac_test_unused.h"
 
 #include "../hmactools/hmactools_output.h"
-
-#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
-
-static int (*hmac_test_real_setvbuf)(FILE *, char *, int, size_t) = NULL;
-int hmac_test_setvbuf_attempts_before_fail                        = -1;
-
-/* Custom setvbuf for testing error cases
- * Returns 0 if successful or non-zero otherwise
- */
-int setvbuf(
-     FILE *stream,
-     char *buffer,
-     int mode,
-     size_t size )
-{
-	int result = 0;
-
-	if( hmac_test_real_setvbuf == NULL )
-	{
-		hmac_test_real_setvbuf = dlsym(
-		                          RTLD_NEXT,
-		                          "setvbuf" );
-	}
-	if( hmac_test_setvbuf_attempts_before_fail == 0 )
-	{
-		hmac_test_setvbuf_attempts_before_fail = -1;
-
-		return( -1 );
-	}
-	else if( hmac_test_setvbuf_attempts_before_fail > 0 )
-	{
-		hmac_test_setvbuf_attempts_before_fail--;
-	}
-	result = hmac_test_real_setvbuf(
-	          stream,
-	          buffer,
-	          mode,
-	          size );
-
-	return( result );
-}
-
-#endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) */
 
 /* Tests the hmactools_output_initialize function
  * Returns 1 if successful or 0 if not
@@ -100,7 +52,7 @@ int hmac_test_tools_output_initialize(
 	libcerror_error_t *error = NULL;
 	int result               = 0;
 
-#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
+#if defined( HAVE_HMAC_TEST_FUNCTION_HOOKS )
 	int test_number          = 0;
 #endif
 
@@ -179,7 +131,7 @@ int hmac_test_tools_output_initialize(
 	libcerror_error_free(
 	 &error );
 
-#if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ )
+#if defined( HAVE_HMAC_TEST_FUNCTION_HOOKS )
 
 	/* Test hmactools_output_initialize with setvbuf failing for stdout and stderr
 	 */
@@ -212,7 +164,7 @@ int hmac_test_tools_output_initialize(
 			 &error );
 		}
 	}
-#endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) && !defined( __CYGWIN__ ) */
+#endif /* defined( HAVE_HMAC_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -231,14 +183,20 @@ on_error:
 int hmac_test_tools_output_copyright_fprint(
      void )
 {
-	FILE *stream = NULL;
-	int result   = 0;
+	char buffer[ 512 ];
 
-	/* Test invocation of function only
+	FILE *stream        = NULL;
+	void *memset_result = NULL;
+	size_t read_count   = 0;
+	int result          = 0;
+
+	/* Test error cases
 	 */
 	hmactools_output_copyright_fprint(
 	 NULL );
 
+	/* Test regular cases
+	 */
 	stream = tmpfile();
 
 	HMAC_TEST_ASSERT_IS_NOT_NULL(
@@ -248,8 +206,32 @@ int hmac_test_tools_output_copyright_fprint(
 	hmactools_output_copyright_fprint(
 	 stream );
 
+	rewind(
+	 stream );
+
+	memset_result = memory_set(
+	                 buffer,
+	                 0,
+	                 sizeof( buffer ) );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	read_count = file_stream_read(
+	              stream,
+	              buffer,
+	              sizeof( buffer ) - 1 );
+
+	HMAC_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
 	result = fclose(
 	          stream );
+
+	stream = NULL;
 
 	HMAC_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -273,11 +255,15 @@ on_error:
 int hmac_test_tools_output_version_fprint(
      void )
 {
-	FILE *stream                = NULL;
-	system_character_t *program = _SYSTEM_STRING( "hmacsum" );
-	int result                  = 0;
+	char buffer[ 512 ];
 
-	/* Test invocation of function only
+	FILE *stream                      = NULL;
+	const system_character_t *program = _SYSTEM_STRING( "hmacsum" );
+	void *memset_result               = NULL;
+	size_t read_count                 = 0;
+	int result                        = 0;
+
+	/* Test error cases
 	 */
 	hmactools_output_version_fprint(
 	 NULL,
@@ -287,6 +273,8 @@ int hmac_test_tools_output_version_fprint(
 	 NULL,
 	 program );
 
+	/* Test regular cases
+	 */
 	stream = tmpfile();
 
 	HMAC_TEST_ASSERT_IS_NOT_NULL(
@@ -295,14 +283,48 @@ int hmac_test_tools_output_version_fprint(
 
 	hmactools_output_version_fprint(
 	 stream,
-	 program );
+	 NULL );
 
 	hmactools_output_version_fprint(
 	 stream,
-	 NULL );
+	 program );
+
+	rewind(
+	 stream );
+
+	memset_result = memory_set(
+	                 buffer,
+	                 0,
+	                 sizeof( buffer ) );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	read_count = file_stream_read(
+	              stream,
+	              buffer,
+	              sizeof( buffer ) - 1 );
+
+	HMAC_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	result = narrow_string_compare(
+	          buffer,
+	          "hmacsum",
+	          7 );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
 
 	result = fclose(
 	          stream );
+
+	stream = NULL;
 
 	HMAC_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -326,11 +348,15 @@ on_error:
 int hmac_test_tools_output_version_detailed_fprint(
      void )
 {
-	FILE *stream                = NULL;
-	system_character_t *program = _SYSTEM_STRING( "hmacsum" );
-	int result                  = 0;
+	char buffer[ 512 ];
 
-	/* Test invocation of function only
+	FILE *stream                      = NULL;
+	const system_character_t *program = _SYSTEM_STRING( "hmacsum" );
+	void *memset_result               = NULL;
+	size_t read_count                 = 0;
+	int result                        = 0;
+
+	/* Test error cases
 	 */
 	hmactools_output_version_detailed_fprint(
 	 NULL,
@@ -340,6 +366,8 @@ int hmac_test_tools_output_version_detailed_fprint(
 	 NULL,
 	 program );
 
+	/* Test regular cases
+	 */
 	stream = tmpfile();
 
 	HMAC_TEST_ASSERT_IS_NOT_NULL(
@@ -348,14 +376,48 @@ int hmac_test_tools_output_version_detailed_fprint(
 
 	hmactools_output_version_detailed_fprint(
 	 stream,
-	 program );
+	 NULL );
 
 	hmactools_output_version_detailed_fprint(
 	 stream,
-	 NULL );
+	 program );
+
+	rewind(
+	 stream );
+
+	memset_result = memory_set(
+	                 buffer,
+	                 0,
+	                 sizeof( buffer ) );
+
+	HMAC_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	read_count = file_stream_read(
+	              stream,
+	              buffer,
+	              sizeof( buffer ) - 1 );
+
+	HMAC_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	result = narrow_string_compare(
+	          buffer,
+	          "hmacsum",
+	          7 );
+
+	HMAC_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
 
 	result = fclose(
 	          stream );
+
+	stream = NULL;
 
 	HMAC_TEST_ASSERT_EQUAL_INT(
 	 "result",

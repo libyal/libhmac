@@ -1,7 +1,7 @@
 /*
  * Output functions
  *
- * Copyright (C) 2011-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2011-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -120,7 +120,7 @@ void hmactools_output_copyright_fprint(
 	}
 	fprintf(
 	 stream,
-	 _( "Copyright (C) 2011-2026, %s.\n" ),
+	 _( "Copyright (C) 2011-2027, %s.\n" ),
 	 _( "Joachim Metz" ) );
 
 	fprintf(

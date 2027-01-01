@@ -1,7 +1,7 @@
 /*
  * Tools digest hash functions test program
  *
- * Copyright (C) 2011-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2011-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -20,9 +20,11 @@
  */
 
 #include <common.h>
-#include <memory.h>
+#include <file_stream.h>
+#include <narrow_string.h>
 #include <system_string.h>
 #include <types.h>
+#include <wide_string.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
 #include <stdlib.h>
@@ -34,20 +36,20 @@
 
 #include "../hmactools/digest_hash.h"
 
+static const uint8_t hmac_test_tools_digest_hash_data[ 16 ] = {
+	0x00, 0x01, 0xab, 0xff, 0x90, 0x01, 0x50, 0x98,
+	0x3c, 0xd2, 0x4f, 0xb0, 0xd6, 0x96, 0x3f, 0x7d };
+
+static const uint8_t hmac_test_tools_digest_hash_md5_data[ 16 ] = {
+	0x90, 0x01, 0x50, 0x98, 0x3c, 0xd2, 0x4f, 0xb0,
+	0xd6, 0x96, 0x3f, 0x7d, 0x28, 0xe1, 0x7f, 0x72 };
+
 /* Tests the digest_hash_copy_to_string function
  * Returns 1 if successful or 0 if not
  */
 int hmac_test_tools_digest_hash_copy_to_string(
      void )
 {
-	uint8_t digest_hash[ 16 ] = {
-		0x00, 0x01, 0xab, 0xff, 0x90, 0x01, 0x50, 0x98,
-		0x3c, 0xd2, 0x4f, 0xb0, 0xd6, 0x96, 0x3f, 0x7d };
-
-	uint8_t md5_digest_hash[ 16 ] = {
-		0x90, 0x01, 0x50, 0x98, 0x3c, 0xd2, 0x4f, 0xb0,
-		0xd6, 0x96, 0x3f, 0x7d, 0x28, 0xe1, 0x7f, 0x72 };
-
 	system_character_t md5_string[ 33 ];
 	system_character_t string[ 33 ];
 
@@ -57,7 +59,7 @@ int hmac_test_tools_digest_hash_copy_to_string(
 	/* Test regular cases
 	 */
 	result = digest_hash_copy_to_string(
-	          digest_hash,
+	          hmac_test_tools_digest_hash_data,
 	          4,
 	          string,
 	          9,
@@ -85,7 +87,7 @@ int hmac_test_tools_digest_hash_copy_to_string(
 	/* Test the MD5 digest hash of abc
 	 */
 	result = digest_hash_copy_to_string(
-	          md5_digest_hash,
+	          hmac_test_tools_digest_hash_md5_data,
 	          16,
 	          md5_string,
 	          33,
@@ -109,10 +111,11 @@ int hmac_test_tools_digest_hash_copy_to_string(
 	 "result",
 	 result,
 	 0 );
+
 	/* Test a digest hash size of 0
 	 */
 	result = digest_hash_copy_to_string(
-	          digest_hash,
+	          hmac_test_tools_digest_hash_data,
 	          0,
 	          string,
 	          1,
@@ -128,8 +131,8 @@ int hmac_test_tools_digest_hash_copy_to_string(
 	 error );
 
 	HMAC_TEST_ASSERT_EQUAL_INT(
-	 "string",
-	 string[ 0 ],
+	 "string[ 0 ]",
+	 (int) string[ 0 ],
 	 0 );
 
 	/* Test error cases
@@ -154,7 +157,7 @@ int hmac_test_tools_digest_hash_copy_to_string(
 	 &error );
 
 	result = digest_hash_copy_to_string(
-	          digest_hash,
+	          hmac_test_tools_digest_hash_data,
 	          (size_t) SSIZE_MAX + 1,
 	          string,
 	          9,
@@ -173,7 +176,7 @@ int hmac_test_tools_digest_hash_copy_to_string(
 	 &error );
 
 	result = digest_hash_copy_to_string(
-	          digest_hash,
+	          hmac_test_tools_digest_hash_data,
 	          4,
 	          NULL,
 	          9,
@@ -192,7 +195,7 @@ int hmac_test_tools_digest_hash_copy_to_string(
 	 &error );
 
 	result = digest_hash_copy_to_string(
-	          digest_hash,
+	          hmac_test_tools_digest_hash_data,
 	          4,
 	          string,
 	          (size_t) SSIZE_MAX + 1,
@@ -211,7 +214,7 @@ int hmac_test_tools_digest_hash_copy_to_string(
 	 &error );
 
 	result = digest_hash_copy_to_string(
-	          digest_hash,
+	          hmac_test_tools_digest_hash_data,
 	          16,
 	          string,
 	          32,

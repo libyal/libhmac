@@ -1,7 +1,7 @@
 /*
  * The internal extern definition
  *
- * Copyright (C) 2011-2026, Joachim Metz <joachim.metz@gmail.com>
+ * Copyright (C) 2011-2027, Joachim Metz <joachim.metz@gmail.com>
  *
  * Refer to AUTHORS for acknowledgements.
  *
@@ -26,14 +26,14 @@
 
 #if !defined( __CYGWIN__ ) && !defined( _WIN32 ) && defined( __has_attribute )
 #if __has_attribute( visibility )
-#define LIBHMAC_INTERNAL	__attribute__((visibility("hidden"))) extern
+#define LIBHMAC_INTERNAL			__attribute__((visibility("hidden"))) extern
 
 #else
-#define LIBHMAC_INTERNAL	extern
+#define LIBHMAC_INTERNAL			extern
 
 #endif /* __has_attribute( visibility ) */
 #else
-#define LIBHMAC_INTERNAL	extern
+#define LIBHMAC_INTERNAL			extern
 
 #endif /* !defined( __CYGWIN__ ) && !defined( _WIN32 ) && defined( __has_attribute ) */
 
@@ -44,10 +44,23 @@
 #include <libhmac/extern.h>
 
 #else
-#define LIBHMAC_EXTERN		/* extern */
-#define LIBHMAC_EXTERN_VARIABLE	LIBHMAC_INTERNAL
+#define LIBHMAC_EXTERN			/* extern */
+#define LIBHMAC_EXTERN_VARIABLE		LIBHMAC_INTERNAL
 
 #endif /* !defined( HAVE_LOCAL_LIBHMAC ) */
+
+#if defined( __clang__ ) && defined( __has_attribute )
+#if __has_attribute( ownership_holds )
+#define LIBHMAC_HOLDS_OWNERSHIP( index )	__attribute__((ownership_holds(malloc, index)))
+
+#else
+#define LIBHMAC_HOLDS_OWNERSHIP( index )
+
+#endif /* __has_attribute( ownership_holds ) */
+#else
+#define LIBHMAC_HOLDS_OWNERSHIP( index )
+
+#endif /* defined( __clang__ ) && defined( __has_attribute ) */
 
 #endif /* !defined( _LIBHMAC_INTERNAL_EXTERN_H ) */
 

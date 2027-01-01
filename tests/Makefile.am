@@ -221,7 +221,6 @@ hmac_test_tools_digest_hash_LDADD = \
 
 hmac_test_tools_getopt_SOURCES = \
 	../hmactools/hmactools_getopt.c ../hmactools/hmactools_getopt.h \
-	hmac_test_libcerror.h \
 	hmac_test_macros.h \
 	hmac_test_tools_getopt.c \
 	hmac_test_unused.h
@@ -232,6 +231,7 @@ hmac_test_tools_getopt_LDADD = \
 
 hmac_test_tools_output_SOURCES = \
 	../hmactools/hmactools_output.c ../hmactools/hmactools_output.h \
+	hmac_test_function_hooks.c hmac_test_function_hooks.h \
 	hmac_test_libcerror.h \
 	hmac_test_macros.h \
 	hmac_test_tools_output.c \
@@ -243,6 +243,7 @@ hmac_test_tools_output_LDADD = \
 
 hmac_test_tools_signal_SOURCES = \
 	../hmactools/hmactools_signal.c ../hmactools/hmactools_signal.h \
+	hmac_test_function_hooks.c hmac_test_function_hooks.h \
 	hmac_test_libcerror.h \
 	hmac_test_macros.h \
 	hmac_test_tools_signal.c \
